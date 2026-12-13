@@ -1,0 +1,48 @@
+.rf-telemetry-well {
+  background: var(--bg-inset);
+  border: 0.2rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  box-shadow: inset 0.2rem 0.2rem #000000;
+}
+
+.rf-telemetry-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.1rem;
+}
+
+.rf-telemetry-title {
+  font-weight: 700;
+  color: var(--text-tertiary);
+  letter-spacing: 0.05rem;
+}
+
+.rf-telemetry-status-pill {
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  background: var(--bg-surface);
+  border: 0.1rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--border-active);
+}
+
+.rf-telemetry-main-readout {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--border-active);
+  letter-spacing: 0.05rem;
+}
+
+.rf-telemetry-log {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  border-top: 0.1rem dashed var(--border-subtle);
+  padding-top: 0.6rem;
+}

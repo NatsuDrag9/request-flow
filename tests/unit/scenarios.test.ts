@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SCENARIOS, getScenario, getAllScenarios, type ScenarioDefinition } from "../../src/features/01-pipeline-explorer/scenarios";
+import { SCENARIOS, getScenario, getAllScenarios, type ScenarioDefinition } from "@services/scenarios";
 
 describe("Scenarios Specification & Data Contract", () => {
   it("should define all 8 comprehensive scenarios", () => {

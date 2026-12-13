@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { PipelineEngine } from "../../src/features/01-pipeline-explorer/engine";
-import { buildInspectorDetails } from "../../src/features/02-stage-inspector/inspector";
-import { StorageEngine, type StorageBackend } from "../../src/features/03-state-persistence/storage";
+import { PipelineEngine } from "@services/engine";
+import { buildInspectorDetails } from "@services/inspector";
+import { StorageEngine, type StorageBackend } from "@services/storage";
 
 class InMemoryStorage implements StorageBackend {
   private data: Map<string, string> = new Map();

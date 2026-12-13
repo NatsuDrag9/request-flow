@@ -2,6 +2,12 @@
   "mcpServers": {
     "cloudcrane": {
       "url": "https://cloudcrane.ai/api/apps/mcp"
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "chrome-devtools-mcp@latest"
+      ]
     }
   }
 }

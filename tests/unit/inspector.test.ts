@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { getScenario } from "../../src/features/01-pipeline-explorer/scenarios";
-import { buildInspectorDetails } from "../../src/features/02-stage-inspector/inspector";
+import { getScenario } from "@services/scenarios";
+import { buildInspectorDetails } from "@services/inspector";
 
 describe("Stage Wire Inspector (Feature 02 - 6-Node Architecture)", () => {
   const scenario201 = getScenario("order_create");

@@ -1,0 +1,44 @@
+@use "variables" as *;
+
+@mixin tablet {
+  @media (min-width: $bp-tablet) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: $bp-desktop) {
+    @content;
+  }
+}
+
+@mixin touch-target {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  touch-action: manipulation;
+}
+
+@mixin retro-card {
+  background: var(--bg-surface);
+  border: 0.2rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-retro);
+}
+
+@mixin retro-button {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  border: 0.2rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-retro);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+
+  &:active {
+    transform: translate(0.1rem, 0.1rem);
+    box-shadow: var(--shadow-retro-pressed);
+  }
+}

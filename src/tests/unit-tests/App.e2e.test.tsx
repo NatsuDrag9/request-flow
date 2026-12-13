@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { configureStore } from "@reduxjs/toolkit";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "@/App";
+import { getAllScenarios } from "@services/scenarios";
+import { getEngine } from "@store/engineBridge";
+import pipelineReducer from "@store/pipelineSlice";
+
+function renderApp() {
+  const store = configureStore({
+    reducer: { pipeline: pipelineReducer },
+  });
+  return {
+    store,
+    ...render(
+      <Provider store={store}>
+        <App />
+      </Provider>
+    ),
+  };
+}
+
+describe("RequestFlow Full App E2E (All Features & Scenarios)", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    getEngine().setLabOverrides(null);
+    getEngine().setScenario("order_create");
+  });
+
+  it("toggles theme, view mode, lab controls, and stage inspector copy", async () => {
+    Object.assign(document, {
+      execCommand: vi.fn().mockReturnValue(true),
+    });
+
+    renderApp();
+
+    // 1. Theme toggle
+    const themeBtn = screen.getByRole("button", { name: /THEME: CRT_DARK/i });
+    fireEvent.click(themeBtn);
+    expect(screen.getByRole("button", { name: /THEME: PAPER_LIGHT/i })).toBeInTheDocument();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("PAPER_LIGHT");
+
+    // 2. View mode switcher
+    fireEvent.click(screen.getByRole("tab", { name: /SEQUENCE/i }));
+    expect(screen.getByText("CLIENT")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /NETWORK/i }));
+    expect(screen.getByRole("img", { name: /isometric backend network map/i })).toBeInTheDocument();
+
+    // 3. Lab Controls
+    fireEvent.click(screen.getByRole("button", { name: /Toggle Lab Controls Drawer/i }));
+    expect(screen.getByText("DEFAULT")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Viewer \(403\)/i }));
+    expect(screen.getByText("CUSTOM")).toBeInTheDocument();
+
+    // Scenario Info shows Active Lab Override banner
+    fireEvent.click(screen.getByRole("button", { name: /SCENARIO INFO/i }));
+    expect(screen.getByText(/ACTIVE LAB OVERRIDE/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Close scenario info/i }));
+
+    // Reset Lab config
+    fireEvent.click(screen.getByRole("button", { name: /RESET CONFIG/i }));
+    expect(screen.getByText("DEFAULT")).toBeInTheDocument();
+
+    // 4. Stage Inspector & Copy
+    fireEvent.click(screen.getByRole("button", { name: /INSPECT WIRE/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /WIRE TELEMETRY/i }));
+    const copyBtn = screen.getByRole("button", { name: /Copy telemetry data/i });
+    await act(async () => {
+      fireEvent.click(copyBtn);
+    });
+    expect(screen.getByText(/COPIED ✓/i)).toBeInTheDocument();
+  });
+
+  it("runs through every available scenario in the Scenario Picker to its expected halt status", () => {
+    renderApp();
+    const scenarios = getAllScenarios();
+    expect(scenarios.length).toBeGreaterThanOrEqual(8);
+
+    for (const sc of scenarios) {
+      // Open Scenario Picker and select scenario
+      fireEvent.click(screen.getByTitle("Select Simulation Scenario"));
+      const dialog = screen.getByRole("dialog", { name: /SELECT OPERATIONAL SCENARIO/i });
+      fireEvent.click(within(dialog).getByText(sc.name));
+
+      // Step forward until pipeline completes (downstream to haltNode + upstream back to 0)
+      const stepFwdBtn = screen.getByRole("button", { name: /STEP FWD/i });
+      const maxSteps = (sc.haltNode + 1) * 2 + 2;
+      for (let i = 0; i < maxSteps; i++) {
+        const statusText = document.querySelector(".rf-telemetry-status-pill")?.textContent;
+        if (statusText === "HALTED_SUCCESS" || statusText === "HALTED_ERROR") {
+          break;
+        }
+        fireEvent.click(stepFwdBtn);
+      }
+
+      const finalStatus = document.querySelector(".rf-telemetry-status-pill")?.textContent;
+      expect(finalStatus).toBe(sc.resultStatus);
+
+      // Verify Scenario Info shows the expected HTTP status code
+      fireEvent.click(screen.getByRole("button", { name: /SCENARIO INFO/i }));
+      const infoDialog = screen.getByRole("dialog");
+      expect(
+        within(infoDialog).getAllByText(new RegExp(`HTTP ${sc.code}`)).length
+      ).toBeGreaterThanOrEqual(1);
+      fireEvent.click(screen.getByRole("button", { name: /Close scenario info/i }));
+
+      // Reset before next scenario
+      fireEvent.click(screen.getByRole("button", { name: /^\[ ↺ RESET \]$/i }));
+      expect(document.querySelector(".rf-telemetry-status-pill")?.textContent).toBe("READY");
+    }
+  });
+});

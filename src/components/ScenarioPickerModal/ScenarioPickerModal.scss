@@ -1,0 +1,134 @@
+@use "mixins" as *;
+
+.rf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(0.2rem);
+  z-index: 100;
+}
+
+.rf-modal-dialog {
+  position: fixed;
+  left: 1.2rem;
+  right: 1.2rem;
+  top: max(2.4rem, var(--safe-top));
+  bottom: auto;
+  max-height: calc(100dvh - 10rem);
+  background: var(--bg-surface);
+  border: 0.2rem solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-retro-lg);
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  @include tablet {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 44%;
+    transform: translate(-50%, -50%);
+    width: min(56rem, calc(100vw - 4rem));
+    max-height: 78dvh;
+  }
+}
+
+.rf-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.4rem;
+  background: var(--bg-card);
+  border-bottom: 0.2rem solid var(--border-strong);
+}
+
+.rf-modal-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.05rem;
+  color: var(--text-primary);
+  text-transform: uppercase;
+}
+
+.rf-modal-close-btn {
+  @include touch-target;
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 700;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rf-modal-body {
+  padding: 1.2rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rf-scenario-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.rf-scenario-category-header {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--border-active);
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+}
+
+.rf-scenario-option-card {
+  @include retro-button;
+  @include touch-target;
+  border-width: 0.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1.2rem;
+  text-align: left;
+  gap: 0.8rem;
+
+  &.active {
+    border-color: var(--border-active);
+    background: var(--bg-inset);
+  }
+}
+
+.rf-scenario-option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+}
+
+.rf-scenario-option-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.rf-scenario-option-summary {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+.rf-scenario-option-badge {
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  border: 0.1rem solid var(--border-strong);
+  white-space: nowrap;
+}

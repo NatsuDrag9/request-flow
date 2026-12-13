@@ -1,0 +1,62 @@
+.rf-info-lab-banner {
+  background: var(--bg-card);
+  border: 0.1rem solid var(--accent-warning);
+  border-left: 0.4rem solid var(--accent-warning);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.rf-info-lab-banner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.rf-info-lab-badge {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--accent-warning);
+  letter-spacing: 0.05rem;
+  text-transform: uppercase;
+}
+
+.rf-info-lab-tag {
+  font-size: 1rem;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--accent-warning);
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.3rem;
+  border: 0.1rem solid rgba(245, 158, 11, 0.3);
+}
+
+.rf-info-lab-banner-desc {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.rf-info-section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--border-active);
+  letter-spacing: 0.05rem;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.rf-info-callout {
+  background: var(--bg-card);
+  border: 0.1rem solid var(--border-strong);
+  border-left: 0.3rem solid var(--border-active);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}

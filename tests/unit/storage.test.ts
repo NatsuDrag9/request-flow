@@ -10,7 +10,7 @@ import {
   type AppStateV1,
   type AppStateV2,
   type AppStateV3,
-} from "../../src/features/03-state-persistence/storage";
+} from "@services/storage";
 
 class MockStorageBackend implements StorageBackend {
   private store: Map<string, string> = new Map();

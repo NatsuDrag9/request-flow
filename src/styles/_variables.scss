@@ -1,0 +1,22 @@
+// Breakpoints (em units to avoid px in local SCSS)
+$bp-tablet: 48em;  // 768px
+$bp-desktop: 64em; // 1024px
+
+:root {
+  --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+
+  --radius-sm: 0.3rem;
+  --radius-md: 0.6rem;
+  --radius-lg: 1.2rem;
+
+  --space-xs: 0.4rem;
+  --space-sm: 0.8rem;
+  --space-md: 1.2rem;
+  --space-lg: 1.6rem;
+
+  --touch-target: 4.4rem;
+
+  --safe-top: env(safe-area-inset-top, 0rem);
+  --safe-bottom: env(safe-area-inset-bottom, 0rem);
+}

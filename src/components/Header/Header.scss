@@ -1,0 +1,71 @@
+@use "mixins" as *;
+
+.rf-header {
+  @include retro-card;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1.2rem;
+  margin-bottom: 1.2rem;
+  gap: 0.8rem;
+}
+
+.rf-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.rf-brand-tag {
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border: 0.1rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.rf-brand-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rf-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-shrink: 0;
+}
+
+.rf-theme-toggle-btn {
+  @include retro-button;
+  @include touch-target;
+  font-size: 1.1rem;
+  padding: 0.6rem 1rem;
+}
+
+.rf-sys-badge {
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: 0.4rem 0.8rem;
+  border: 0.1rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  color: var(--border-active);
+
+  &--success {
+    color: var(--accent-success);
+    border-color: var(--accent-success);
+  }
+
+  &--error {
+    color: var(--accent-error);
+    border-color: var(--accent-error);
+  }
+}

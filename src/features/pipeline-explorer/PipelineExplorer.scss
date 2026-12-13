@@ -1,0 +1,351 @@
+@use "mixins" as *;
+
+.rf-pipeline-explorer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.rf-view-mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.rf-view-mode-pill {
+  @include retro-button;
+  @include touch-target;
+  font-size: 1.1rem;
+  letter-spacing: 0.05rem;
+  padding: 0 1.6rem;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+
+  &.active {
+    border-color: var(--border-active);
+    color: var(--accent-primary-text);
+    background: var(--border-active);
+    box-shadow: var(--shadow-retro-pressed);
+  }
+}
+
+.rf-iso-map-container {
+  position: relative;
+  background: var(--bg-card);
+  border: 0.2rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-retro);
+  padding: 0.6rem;
+  overflow: hidden;
+}
+
+.rf-iso-network-svg {
+  width: 100%;
+  height: auto;
+  min-height: 20rem;
+  max-height: 28rem;
+  display: block;
+  touch-action: manipulation;
+}
+
+.rf-iso-grid-line {
+  stroke: var(--border-subtle);
+  opacity: 0.35;
+}
+
+.rf-iso-wire-path {
+  fill: none;
+  stroke: var(--border-subtle);
+  stroke-width: 0.2rem;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  &.active {
+    stroke: var(--border-active);
+    stroke-dasharray: 4 4;
+    animation: rfIsoDashMove 0.8s linear infinite;
+  }
+
+  &.in-transit {
+    stroke: var(--border-active);
+    stroke-width: 0.3rem;
+    filter: drop-shadow(0 0 0.6rem var(--border-active));
+    animation: rfIsoDashMove 0.4s linear infinite;
+  }
+
+  &.error {
+    stroke: var(--accent-error) !important;
+  }
+}
+
+@keyframes rfIsoDashMove {
+  0% {
+    stroke-dashoffset: 8;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.rf-iso-node {
+  outline: none;
+  transition: filter 0.25s ease;
+
+  &:focus-visible,
+  &:active {
+    filter: brightness(1.25);
+  }
+
+  &.idle {
+    color: var(--text-secondary);
+  }
+
+  &.active,
+  &.in-transit {
+    color: var(--border-active);
+  }
+
+  &.passed {
+    color: var(--accent-success);
+  }
+
+  &.error {
+    color: var(--accent-error);
+  }
+}
+
+.rf-iso-node-halo {
+  fill: var(--bg-inset);
+  stroke: var(--border-subtle);
+  stroke-width: 0.1rem;
+  transition: all 0.3s ease;
+}
+
+.rf-iso-node.active .rf-iso-node-halo,
+.rf-iso-node.in-transit .rf-iso-node-halo {
+  fill: var(--border-active);
+  fill-opacity: 0.25;
+  stroke: var(--border-active);
+  stroke-width: 0.2rem;
+  filter: drop-shadow(0 0 0.6rem var(--border-active));
+}
+
+.rf-iso-node.passed .rf-iso-node-halo {
+  fill: var(--accent-success);
+  fill-opacity: 0.15;
+  stroke: var(--accent-success);
+  stroke-width: 0.15rem;
+}
+
+.rf-iso-node.error .rf-iso-node-halo {
+  fill: var(--accent-error);
+  fill-opacity: 0.3;
+  stroke: var(--accent-error);
+  stroke-width: 0.25rem;
+  filter: drop-shadow(0 0 1rem var(--accent-error));
+}
+
+.rf-iso-label-bg {
+  fill: var(--bg-card);
+  stroke: var(--border-subtle);
+  stroke-width: 0.1rem;
+}
+
+.rf-iso-node.active .rf-iso-label-bg {
+  stroke: var(--border-active);
+  fill: var(--bg-surface);
+}
+
+.rf-iso-node.passed .rf-iso-label-bg {
+  stroke: var(--accent-success);
+}
+
+.rf-iso-node.error .rf-iso-label-bg {
+  stroke: var(--accent-error);
+}
+
+.rf-iso-node-label {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  fill: var(--text-primary);
+}
+
+.rf-iso-node-ip {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  fill: var(--text-tertiary);
+}
+
+.rf-pipeline-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0.6rem 0;
+}
+
+.rf-track-rail {
+  position: absolute;
+  top: 2.4rem;
+  bottom: 2.4rem;
+  left: 2.1rem;
+  width: 0.4rem;
+  background: var(--border-subtle);
+  border-radius: 0.2rem;
+  z-index: 1;
+}
+
+.rf-subway-track-nodes {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.rf-node-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  outline: none;
+
+  &.active .rf-node-station-dot {
+    border-color: var(--border-active);
+    background: var(--border-active);
+    color: var(--accent-primary-text);
+    box-shadow: 0 0 1.2rem var(--border-active);
+  }
+
+  &.active .rf-node-card {
+    border-color: var(--border-active);
+    background: var(--bg-surface);
+  }
+
+  &.in-transit .rf-node-station-dot,
+  &.in-transit .rf-node-card {
+    border-color: var(--border-active);
+  }
+
+  &.passed .rf-node-station-dot {
+    border-color: var(--accent-success);
+    color: var(--accent-success);
+  }
+
+  &.passed .rf-node-card {
+    opacity: 0.85;
+  }
+
+  &.error .rf-node-station-dot {
+    border-color: var(--accent-error);
+    background: var(--accent-error);
+    color: #ffffff;
+  }
+
+  &.error .rf-node-card {
+    border-color: var(--accent-error);
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  &.error .rf-node-name {
+    color: var(--accent-error);
+  }
+
+  &.error .rf-node-badge {
+    border-color: var(--accent-error);
+    background: var(--accent-error);
+    color: #ffffff;
+  }
+}
+
+.rf-node-station-dot {
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: var(--radius-sm);
+  border: 0.2rem solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--border-active);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-retro);
+  flex-shrink: 0;
+
+  svg {
+    width: 2.6rem;
+    height: 2.6rem;
+    display: block;
+  }
+}
+
+.rf-node-card {
+  flex: 1;
+  min-height: 4.8rem;
+  background: var(--bg-card);
+  border: 0.2rem solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  box-shadow: var(--shadow-retro);
+}
+
+.rf-node-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.rf-node-header-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.rf-node-meta-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.rf-node-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.05rem;
+}
+
+.rf-node-ip {
+  font-size: 0.9rem;
+  color: var(--text-tertiary);
+  background: var(--bg-inset);
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 0.1rem solid var(--border-subtle);
+}
+
+.rf-node-role {
+  font-size: 1rem;
+  color: var(--text-tertiary);
+}
+
+.rf-node-badge {
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 0.1rem solid var(--border-subtle);
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+}

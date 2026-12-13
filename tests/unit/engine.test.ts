@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { PipelineEngine, type EngineState } from "../../src/features/01-pipeline-explorer/engine";
+import { PipelineEngine, type EngineState } from "@services/engine";
 
 describe("Pipeline Lifecycle FSM Engine (6-Node Architecture)", () => {
   it("should initialize in READY state at node 0 in DOWNSTREAM direction", () => {

@@ -1,0 +1,86 @@
+:root {
+  color-scheme: dark light;
+  --bg-canvas: #101110;
+  --bg-surface: #181a17;
+  --bg-card: #212320;
+  --bg-inset: #0a0b09;
+  --border-strong: #4a4d45;
+  --border-subtle: #2d302a;
+  --border-active: #f59e0b;
+  --text-primary: #f5f2ea;
+  --text-secondary: #d4cfc4;
+  --text-tertiary: #b8b2a5;
+  --accent-primary: #f59e0b;
+  --accent-primary-text: #101110;
+  --accent-success: #22c55e;
+  --accent-error: #ef4444;
+  --accent-warning: #f59e0b;
+  --shadow-retro: 0.2rem 0.2rem 0 #000000;
+  --shadow-retro-pressed: 0 0 0 #000000;
+  --shadow-retro-lg: 0.3rem 0.3rem 0 #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: #101110;
+    --bg-surface: #181a17;
+    --bg-card: #212320;
+    --bg-inset: #0a0b09;
+    --border-strong: #4a4d45;
+    --border-subtle: #2d302a;
+    --border-active: #f59e0b;
+    --text-primary: #f5f2ea;
+    --text-secondary: #d4cfc4;
+    --text-tertiary: #b8b2a5;
+    --accent-primary: #f59e0b;
+    --accent-primary-text: #101110;
+    --accent-success: #22c55e;
+    --accent-error: #ef4444;
+    --accent-warning: #f59e0b;
+    --shadow-retro: 0.2rem 0.2rem 0 #000000;
+    --shadow-retro-pressed: 0 0 0 #000000;
+    --shadow-retro-lg: 0.3rem 0.3rem 0 #000000;
+  }
+}
+
+[data-theme="CRT_DARK"] {
+  --bg-canvas: #101110;
+  --bg-surface: #181a17;
+  --bg-card: #212320;
+  --bg-inset: #0a0b09;
+  --border-strong: #4a4d45;
+  --border-subtle: #2d302a;
+  --border-active: #f59e0b;
+  --text-primary: #f5f2ea;
+  --text-secondary: #d4cfc4;
+  --text-tertiary: #b8b2a5;
+  --accent-primary: #f59e0b;
+  --accent-primary-text: #101110;
+  --accent-success: #22c55e;
+  --accent-error: #ef4444;
+  --accent-warning: #f59e0b;
+  --shadow-retro: 0.2rem 0.2rem 0 #000000;
+  --shadow-retro-pressed: 0 0 0 #000000;
+  --shadow-retro-lg: 0.3rem 0.3rem 0 #000000;
+}
+
+[data-theme="PAPER_LIGHT"] {
+  --bg-canvas: #f6f3eb;
+  --bg-surface: #ede5d4;
+  --bg-card: #fffefb;
+  --bg-inset: #ddd4bf;
+  --border-strong: #211e19;
+  --border-subtle: #b8ac96;
+  --border-active: #9a3412;
+  --text-primary: #1c1915;
+  --text-secondary: #38342c;
+  --text-tertiary: #4a453b;
+  --accent-primary: #9a3412;
+  --accent-primary-text: #ffffff;
+  --accent-success: #15803d;
+  --accent-error: #b91c1c;
+  --accent-warning: #b45309;
+  --shadow-retro: 0.2rem 0.2rem 0 var(--border-strong);
+  --shadow-retro-pressed: 0 0 0 var(--border-strong);
+  --shadow-retro-lg: 0.3rem 0.3rem 0 var(--border-strong);
+}

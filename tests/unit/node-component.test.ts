@@ -5,7 +5,7 @@ import {
   renderNodeComponent,
   renderSubwayTrack,
   renderIsometricNetworkMap,
-} from "../../src/features/01-pipeline-explorer/node-component";
+} from "@services/nodes";
 
 describe("Reusable Pipeline Node Component & Technical Blueprint Icons (6-Node Architecture)", () => {
   it("should define 6 backend architectural nodes: Client, DNS & TLS 1.3, Load Balancer, Gateway, Backend, Database", () => {

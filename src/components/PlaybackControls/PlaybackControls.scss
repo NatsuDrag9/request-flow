@@ -1,0 +1,79 @@
+@use "mixins" as *;
+
+.rf-controls-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+
+  @include tablet {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include desktop {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.rf-btn-retro {
+  @include retro-button;
+  @include touch-target;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+  min-height: 4.8rem;
+  padding: 0 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  position: relative;
+
+  &:active {
+    transform: translate(0.2rem, 0.2rem);
+    box-shadow: var(--shadow-retro-pressed);
+  }
+
+  &--primary {
+    background: var(--border-active);
+    color: var(--accent-primary-text);
+    grid-column: span 2;
+
+    @include tablet {
+      grid-column: span 3;
+    }
+
+    @include desktop {
+      grid-column: span 2;
+    }
+  }
+
+  &--secondary {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+}
+
+.rf-btn-notification-dot {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.6rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--accent-warning);
+  box-shadow: 0 0 0 0.2rem var(--bg-surface), 0 0 0.8rem var(--accent-warning);
+  animation: rf-beacon-blink 1.2s infinite ease-in-out;
+  pointer-events: none;
+}
+
+@keyframes rf-beacon-blink {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+}

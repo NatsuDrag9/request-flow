@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { getScenario, resolveEffectiveScenario } from "../../src/features/01-pipeline-explorer/scenarios";
-import { PipelineEngine } from "../../src/features/01-pipeline-explorer/engine";
+import { getScenario, resolveEffectiveScenario } from "@services/scenarios";
+import { PipelineEngine } from "@services/engine";
 
 describe("Live Lab Controls & Dynamic Scenario Interception", () => {
   it("should keep base scenario unchanged when no overrides are passed", () => {
