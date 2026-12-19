@@ -127,4 +127,88 @@ describe("Custom Scenario Validation, Easy Format & Import/Export", () => {
     expect(screen.queryByRole("dialog", { name: /JSON IMPORT \/ EXPORT/i })).not.toBeInTheDocument();
     expect(screen.getByText("My Auth Flow")).toBeInTheDocument();
   });
+
+  it("creates and activates a custom scenario visually via ScenarioBuilderModal", async () => {
+    const store = configureStore({
+      reducer: { pipeline: pipelineReducer },
+    });
+
+    render(
+      <Provider store={store}>
+        <App />
+      </Provider>
+    );
+
+    // Click [ ✦ BUILDER ] beside ScenarioBar
+    fireEvent.click(screen.getByTitle("Open Custom Scenario Builder"));
+    expect(screen.getByRole("dialog", { name: /CUSTOM SCENARIO BUILDER/i })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. Cache Stampede Guard/i), {
+      target: { value: "RAG Vector Pipeline" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /\+ Vector DB/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+ LLM/i }));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /CREATE & RUN WORKS/i }));
+    });
+
+    expect(
+      screen.queryByRole("dialog", { name: /CUSTOM SCENARIO BUILDER/i })
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("RAG Vector Pipeline")).toBeInTheDocument();
+    expect(screen.getByText("VECTOR DB")).toBeInTheDocument();
+    expect(screen.getByText("LLM")).toBeInTheDocument();
+  });
+
+  it("halts at the selected HALTS AT NODE index when launched in BREAKS mode", async () => {
+    const store = configureStore({
+      reducer: { pipeline: pipelineReducer },
+    });
+
+    render(
+      <Provider store={store}>
+        <App />
+      </Provider>
+    );
+
+    fireEvent.click(screen.getByTitle("Open Custom Scenario Builder"));
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. Cache Stampede Guard/i), {
+      target: { value: "Halt At Gateway Test" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /\+ Redis Cache/i }));
+
+    // Select HALTS AT NODE = index 1 (02. API Gateway)
+    const haltSelect = screen.getByLabelText(/HALTS AT NODE/i);
+    fireEvent.change(haltSelect, { target: { value: "1" } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /CREATE & RUN BREAKS/i }));
+    });
+
+    expect(store.getState().pipeline.mode).toBe("breaks");
+    expect(store.getState().pipeline.snapshot.haltNode).toBe(1);
+
+    // Step forward once -> reaches node 1 and halts with HALTED_ERROR
+    fireEvent.click(screen.getByRole("button", { name: /STEP FWD/i }));
+    expect(store.getState().pipeline.snapshot.currentNode).toBe(1);
+    expect(store.getState().pipeline.snapshot.status).toBe("HALTED_ERROR");
+
+    // Re-open builder, load active custom scenario for editing, update outcome, and save
+    fireEvent.click(screen.getByTitle("Open Custom Scenario Builder"));
+    fireEvent.click(screen.getByRole("button", { name: /EDIT ACTIVE: Halt At Gateway Test/i }));
+    expect(screen.getByPlaceholderText(/e\.g\. Cache Stampede Guard/i)).toHaveValue(
+      "Halt At Gateway Test"
+    );
+
+    const summaryInput = screen.getByPlaceholderText(
+      /Short description of what this scenario shows/i
+    );
+    fireEvent.change(summaryInput, { target: { value: "Edited summary text" } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /CREATE & RUN WORKS/i }));
+    });
+    expect(store.getState().pipeline.mode).toBe("works");
+  });
 });

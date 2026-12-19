@@ -1,6 +1,6 @@
 import { getTrackRegistry } from "@store/engineBridge";
 import { useAppDispatch, useAppSelector } from "@store/hooks";
-import { hasCustomLabOverrides, setPickerOpen } from "@store/pipelineSlice";
+import { hasCustomLabOverrides, setBuilderOpen, setPickerOpen } from "@store/pipelineSlice";
 import "./ScenarioBar.scss";
 
 export function ScenarioBar() {
@@ -9,6 +9,7 @@ export function ScenarioBar() {
   const mode = useAppSelector((s) => s.pipeline.mode);
   const params = useAppSelector((s) => s.pipeline.params);
   const pickerOpen = useAppSelector((s) => s.pipeline.pickerOpen);
+  const builderOpen = useAppSelector((s) => s.pipeline.builderOpen);
 
   const scenario = getTrackRegistry().getById(scenarioId);
   const hasCustom = hasCustomLabOverrides(scenario.defaultParams, params, mode);
@@ -34,6 +35,17 @@ export function ScenarioBar() {
           </span>
         </span>
         <span className="rf-dropdown-caret">▾</span>
+      </button>
+
+      <button
+        type="button"
+        className={`rf-btn-builder-tab ${builderOpen ? "active" : ""}`}
+        onClick={() => dispatch(setBuilderOpen(true))}
+        aria-haspopup="dialog"
+        aria-expanded={builderOpen}
+        title="Open Custom Scenario Builder"
+      >
+        [ ✦ BUILDER ]
       </button>
     </div>
   );

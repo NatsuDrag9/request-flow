@@ -7,6 +7,7 @@ import { PlaybackControls } from "@components/PlaybackControls/PlaybackControls"
 import { ScenarioPickerModal } from "@components/ScenarioPickerModal/ScenarioPickerModal";
 import { ScenarioInfoModal } from "@components/ScenarioInfoModal/ScenarioInfoModal";
 import { ImportExportModal } from "@components/ImportExportModal/ImportExportModal";
+import { ScenarioBuilderModal } from "@components/ScenarioBuilderModal/ScenarioBuilderModal";
 import { PipelineExplorer } from "@features/pipeline-explorer/PipelineExplorer";
 import { StageInspector } from "@features/stage-inspector/StageInspector";
 import { initEngineBridge } from "@store/engineBridge";
@@ -53,6 +54,7 @@ export function App() {
       <ScenarioPickerModal />
       <ScenarioInfoModal />
       <ImportExportModal />
+      <ScenarioBuilderModal />
       <Footer />
     </div>
   );

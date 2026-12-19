@@ -3,7 +3,9 @@
 .rf-top-controls-row {
   display: flex;
   align-items: center;
+  gap: 0.8rem;
   width: 100%;
+  flex-wrap: wrap;
 }
 
 .rf-btn-scenario-dropdown {
@@ -14,11 +16,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
+  flex: 1 1 22rem;
   min-width: 0;
   text-align: left;
   gap: 0.8rem;
   flex-wrap: wrap;
+}
+
+.rf-btn-builder-tab {
+  @include retro-button;
+  @include touch-target;
+  font-size: 1.1rem;
+  padding: 0 1.2rem;
+  color: var(--border-active);
+  border-color: var(--border-active);
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &.active {
+    background: var(--border-active);
+    color: var(--accent-primary-text);
+  }
 }
 
 .rf-dropdown-label {

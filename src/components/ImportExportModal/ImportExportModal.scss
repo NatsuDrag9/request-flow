@@ -78,6 +78,10 @@
   font-size: 1.6rem;
   line-height: 1.4;
   resize: vertical;
+
+  &::placeholder {
+    font-size: 1.15rem;
+  }
 }
 
 .rf-io-errors {

@@ -1,0 +1,190 @@
+@use "mixins" as *;
+
+.rf-builder-modal {
+  @include tablet {
+    width: min(86rem, calc(100vw - 4rem));
+  }
+}
+
+.rf-builder-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.rf-builder-tool-btn {
+  @include retro-button;
+  min-height: 3.4rem;
+  padding: 0.4rem 1rem;
+  font-size: 1.05rem;
+  border-width: 0.1rem;
+  color: var(--border-active);
+  border-color: var(--border-active);
+}
+
+.rf-builder-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+
+  @include tablet {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.rf-builder-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  background: var(--bg-inset);
+  border: 0.1rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+}
+
+.rf-builder-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.rf-builder-label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  letter-spacing: 0.05rem;
+}
+
+.rf-builder-input {
+  width: 100%;
+  min-height: 3.4rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 0.1rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+}
+
+.rf-builder-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.rf-builder-chip {
+  @include retro-button;
+  min-height: 3.4rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 1rem;
+  border-width: 0.1rem;
+  color: var(--text-secondary);
+}
+
+.rf-builder-add-row {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.rf-builder-add-btn {
+  @include retro-button;
+  @include touch-target;
+  font-size: 1rem;
+  padding: 0 1.2rem;
+  color: var(--border-active);
+  border-color: var(--border-active);
+  white-space: nowrap;
+}
+
+.rf-builder-selected-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.rf-builder-selected-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.8rem;
+  background: var(--bg-card);
+  border: 0.1rem solid var(--border-active);
+  border-radius: var(--radius-sm);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.rf-builder-remove-node {
+  background: transparent;
+  border: none;
+  color: var(--accent-error);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+}
+
+.rf-builder-branches {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+
+  @include tablet {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.rf-builder-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  background: var(--bg-inset);
+  border: 0.1rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+
+  &--works {
+    border-top: 0.3rem solid var(--accent-success);
+  }
+
+  &--breaks {
+    border-top: 0.3rem solid var(--accent-error);
+  }
+}
+
+.rf-builder-branch-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.05rem;
+}
+
+.rf-builder-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+
+  @include tablet {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.rf-builder-submit-btn {
+  @include retro-button;
+  @include touch-target;
+  width: 100%;
+  font-size: 1.2rem;
+
+  &--works {
+    background: var(--accent-success);
+    color: #0b0d0b;
+    border-color: var(--accent-success);
+  }
+
+  &--breaks {
+    background: var(--accent-error);
+    color: #ffffff;
+    border-color: var(--accent-error);
+  }
+}

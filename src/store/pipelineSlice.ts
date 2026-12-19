@@ -47,6 +47,7 @@ export interface PipelineUiState {
   pickerOpen: boolean;
   infoOpen: boolean;
   importExportOpen: boolean;
+  builderOpen: boolean;
   customScenarios: CustomScenarioDefinition[];
   totalRuns: number;
   scenarioRuns: Record<string, number>;
@@ -80,6 +81,7 @@ const initialState: PipelineUiState = {
   pickerOpen: false,
   infoOpen: false,
   importExportOpen: false,
+  builderOpen: false,
   customScenarios: [],
   totalRuns: 0,
   scenarioRuns: {},
@@ -148,6 +150,9 @@ export const pipelineSlice = createSlice({
     setImportExportOpen(state, action: PayloadAction<boolean>) {
       state.importExportOpen = action.payload;
     },
+    setBuilderOpen(state, action: PayloadAction<boolean>) {
+      state.builderOpen = action.payload;
+    },
     recordPipelineComplete(state, action: PayloadAction<{ scenarioId: string }>) {
       const id = action.payload.scenarioId;
       state.totalRuns += 1;
@@ -180,6 +185,7 @@ export const {
   setPickerOpen,
   setInfoOpen,
   setImportExportOpen,
+  setBuilderOpen,
   recordPipelineComplete,
   resetAllStorage,
   setToast,

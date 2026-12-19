@@ -157,6 +157,30 @@ export async function engineExportStateJson(): Promise<string> {
   return getOrchestrator().exportStateJson();
 }
 
+export async function engineSaveEasyScenario(
+  input: EasyScenarioInput
+): Promise<ValidationResult<RunnerPersistedState>> {
+  const easyErrors = validateEasyScenario(input);
+  if (easyErrors.length > 0) {
+    return { ok: false, errors: easyErrors };
+  }
+  const existing = await persistenceStore.load();
+  const orchestrator = getOrchestrator();
+  const customDef = normalizeEasyScenario(input);
+  const merged: RunnerPersistedState = {
+    ...existing,
+    customScenarios: [
+      ...(existing.customScenarios ?? []).filter((c) => c.id !== customDef.id),
+      customDef,
+    ],
+  };
+  orchestrator.registerCustomScenarios([customDef]);
+  await persistenceStore.save(merged);
+  activeDispatch?.(hydrateFromStorage(merged));
+  orchestrator.selectScenario(customDef.id);
+  return { ok: true, data: merged };
+}
+
 export async function engineImportStateJson(
   rawJson: string
 ): Promise<ValidationResult<RunnerPersistedState>> {
