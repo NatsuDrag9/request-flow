@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { getAllScenarios } from "@services/scenarios";
+import { engineResetAllStorage, getTrackRegistry } from "@store/engineBridge";
 import { useAppDispatch, useAppSelector } from "@store/hooks";
-import { storageEngine } from "@store/index";
-import { resetAllStorage, setToast } from "@store/pipelineSlice";
-import { createDefaultStateV3 } from "@services/storage";
+import { setToast } from "@store/pipelineSlice";
 import "./Footer.scss";
 
 export function Footer() {
@@ -12,7 +10,7 @@ export function Footer() {
   const toastMessage = useAppSelector((s) => s.pipeline.toastMessage);
   const [confirmingReset, setConfirmingReset] = useState(false);
 
-  const scenarioCount = getAllScenarios().length;
+  const scenarioCount = getTrackRegistry().getAll().length;
 
   const handleReset = () => {
     if (!confirmingReset) {
@@ -20,8 +18,7 @@ export function Footer() {
       setTimeout(() => setConfirmingReset(false), 4000);
       return;
     }
-    const fresh = storageEngine ? storageEngine.reset() : createDefaultStateV3();
-    dispatch(resetAllStorage(fresh));
+    void engineResetAllStorage();
     setConfirmingReset(false);
     dispatch(setToast("Stats & configs reset"));
   };
@@ -31,7 +28,7 @@ export function Footer() {
       <span className="rf-footer-stats">
         {toastMessage
           ? toastMessage
-          : `RUNS: ${totalRuns} • ${scenarioCount} SCENARIOS • v3 PERSISTED`}
+          : `RUNS: ${totalRuns} • ${scenarioCount} SCENARIOS • IDB PERSISTED`}
       </span>
       <button
         type="button"

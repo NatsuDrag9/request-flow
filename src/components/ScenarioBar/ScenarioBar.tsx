@@ -1,17 +1,22 @@
-import { getScenario } from "@services/scenarios";
+import { engineSetMode, getTrackRegistry } from "@store/engineBridge";
 import { useAppDispatch, useAppSelector } from "@store/hooks";
-import { getActiveScenarioOverrides, setPickerOpen, toggleLabOpen } from "@store/pipelineSlice";
+import {
+  hasCustomLabOverrides,
+  setPickerOpen,
+  toggleLabOpen,
+} from "@store/pipelineSlice";
 import "./ScenarioBar.scss";
 
 export function ScenarioBar() {
   const dispatch = useAppDispatch();
   const scenarioId = useAppSelector((s) => s.pipeline.scenarioId);
-  const labParams = useAppSelector((s) => s.pipeline.labParams);
+  const mode = useAppSelector((s) => s.pipeline.mode);
+  const params = useAppSelector((s) => s.pipeline.params);
   const labOpen = useAppSelector((s) => s.pipeline.labOpen);
   const pickerOpen = useAppSelector((s) => s.pipeline.pickerOpen);
 
-  const scenario = getScenario(scenarioId);
-  const overrides = getActiveScenarioOverrides(scenarioId, labParams);
+  const scenario = getTrackRegistry().getById(scenarioId);
+  const hasCustom = hasCustomLabOverrides(scenario.defaultParams, params, mode);
 
   return (
     <div className="rf-top-controls-row">
@@ -28,6 +33,25 @@ export function ScenarioBar() {
         <span className="rf-dropdown-caret">▾</span>
       </button>
 
+      <div className="rf-mode-toggle" role="group" aria-label="Execution Mode">
+        <button
+          type="button"
+          className={`rf-mode-btn ${mode === "works" ? "active works" : ""}`}
+          onClick={() => engineSetMode("works")}
+          aria-pressed={mode === "works"}
+        >
+          WORKS
+        </button>
+        <button
+          type="button"
+          className={`rf-mode-btn ${mode === "breaks" ? "active breaks" : ""}`}
+          onClick={() => engineSetMode("breaks")}
+          aria-pressed={mode === "breaks"}
+        >
+          BREAKS
+        </button>
+      </div>
+
       <button
         type="button"
         className="rf-btn-lab-toggle"
@@ -37,8 +61,8 @@ export function ScenarioBar() {
         title="Open Lab Controls Drawer"
       >
         <span>⚙ LAB</span>
-        <span className={`rf-lab-config-badge ${overrides ? "is-custom" : ""}`}>
-          {overrides ? "CUSTOM" : "DEFAULT"}
+        <span className={`rf-lab-config-badge ${hasCustom ? "is-custom" : ""}`}>
+          {hasCustom ? "CUSTOM" : "DEFAULT"}
         </span>
         <span>{labOpen ? "▴" : "▾"}</span>
       </button>

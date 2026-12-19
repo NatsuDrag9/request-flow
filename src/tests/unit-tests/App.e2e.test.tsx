@@ -5,8 +5,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "@/App";
-import { getAllScenarios } from "@services/scenarios";
-import { getEngine } from "@store/engineBridge";
+import { engineSelectScenario, getTrackRegistry } from "@store/engineBridge";
 import pipelineReducer from "@store/pipelineSlice";
 
 function renderApp() {
@@ -23,18 +22,17 @@ function renderApp() {
   };
 }
 
-describe("RequestFlow Full App E2E (All Features & Scenarios)", () => {
+describe("RequestFlow Full App E2E (OOP Runner Architecture)", () => {
   afterEach(() => {
     cleanup();
   });
 
   beforeEach(() => {
     window.localStorage.clear();
-    getEngine().setLabOverrides(null);
-    getEngine().setScenario("order_create");
+    engineSelectScenario("order_create", null);
   });
 
-  it("toggles theme, view mode, lab controls, and stage inspector copy", async () => {
+  it("toggles theme, view mode, WORKS/BREAKS mode, lab controls, and stage inspector copy", async () => {
     Object.assign(document, {
       execCommand: vi.fn().mockReturnValue(true),
     });
@@ -42,8 +40,7 @@ describe("RequestFlow Full App E2E (All Features & Scenarios)", () => {
     renderApp();
 
     // 1. Theme toggle
-    const themeBtn = screen.getByRole("button", { name: /THEME: CRT_DARK/i });
-    fireEvent.click(themeBtn);
+    fireEvent.click(screen.getByRole("button", { name: /THEME: CRT_DARK/i }));
     expect(screen.getByRole("button", { name: /THEME: PAPER_LIGHT/i })).toBeInTheDocument();
     expect(document.documentElement.getAttribute("data-theme")).toBe("PAPER_LIGHT");
 
@@ -53,7 +50,13 @@ describe("RequestFlow Full App E2E (All Features & Scenarios)", () => {
     fireEvent.click(screen.getByRole("tab", { name: /NETWORK/i }));
     expect(screen.getByRole("img", { name: /isometric backend network map/i })).toBeInTheDocument();
 
-    // 3. Lab Controls
+    // 3. WORKS / BREAKS mode toggle
+    fireEvent.click(screen.getByRole("button", { name: /^BREAKS$/i }));
+    expect(screen.getByText("CUSTOM")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^WORKS$/i }));
+    expect(screen.getByText("DEFAULT")).toBeInTheDocument();
+
+    // 4. Lab Controls
     fireEvent.click(screen.getByRole("button", { name: /Toggle Lab Controls Drawer/i }));
     expect(screen.getByText("DEFAULT")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Viewer \(403\)/i }));
@@ -68,7 +71,7 @@ describe("RequestFlow Full App E2E (All Features & Scenarios)", () => {
     fireEvent.click(screen.getByRole("button", { name: /RESET CONFIG/i }));
     expect(screen.getByText("DEFAULT")).toBeInTheDocument();
 
-    // 4. Stage Inspector & Copy
+    // 5. Stage Inspector & Copy
     fireEvent.click(screen.getByRole("button", { name: /INSPECT WIRE/i }));
     fireEvent.click(screen.getByRole("tab", { name: /WIRE TELEMETRY/i }));
     const copyBtn = screen.getByRole("button", { name: /Copy telemetry data/i });
@@ -80,18 +83,18 @@ describe("RequestFlow Full App E2E (All Features & Scenarios)", () => {
 
   it("runs through every available scenario in the Scenario Picker to its expected halt status", () => {
     renderApp();
-    const scenarios = getAllScenarios();
+    const scenarios = getTrackRegistry().getAll();
     expect(scenarios.length).toBeGreaterThanOrEqual(8);
 
     for (const sc of scenarios) {
-      // Open Scenario Picker and select scenario
       fireEvent.click(screen.getByTitle("Select Simulation Scenario"));
       const dialog = screen.getByRole("dialog", { name: /SELECT OPERATIONAL SCENARIO/i });
       fireEvent.click(within(dialog).getByText(sc.name));
 
-      // Step forward until pipeline completes (downstream to haltNode + upstream back to 0)
+      const expected = sc.evaluate("works", sc.defaultParams);
       const stepFwdBtn = screen.getByRole("button", { name: /STEP FWD/i });
-      const maxSteps = (sc.haltNode + 1) * 2 + 2;
+      const maxSteps = (expected.haltNode + 1) * 2 + 2;
+
       for (let i = 0; i < maxSteps; i++) {
         const statusText = document.querySelector(".rf-telemetry-status-pill")?.textContent;
         if (statusText === "HALTED_SUCCESS" || statusText === "HALTED_ERROR") {
@@ -101,17 +104,15 @@ describe("RequestFlow Full App E2E (All Features & Scenarios)", () => {
       }
 
       const finalStatus = document.querySelector(".rf-telemetry-status-pill")?.textContent;
-      expect(finalStatus).toBe(sc.resultStatus);
+      expect(finalStatus).toBe(expected.resultStatus);
 
-      // Verify Scenario Info shows the expected HTTP status code
       fireEvent.click(screen.getByRole("button", { name: /SCENARIO INFO/i }));
       const infoDialog = screen.getByRole("dialog");
       expect(
-        within(infoDialog).getAllByText(new RegExp(`HTTP ${sc.code}`)).length
+        within(infoDialog).getAllByText(new RegExp(expected.outcomeBadge)).length
       ).toBeGreaterThanOrEqual(1);
       fireEvent.click(screen.getByRole("button", { name: /Close scenario info/i }));
 
-      // Reset before next scenario
       fireEvent.click(screen.getByRole("button", { name: /^\[ ↺ RESET \]$/i }));
       expect(document.querySelector(".rf-telemetry-status-pill")?.textContent).toBe("READY");
     }

@@ -1,16 +1,7 @@
-import {
-  ISO_NODE_POSITIONS,
-  ISO_WIRES,
-  NODE_ICONS,
-  PIPELINE_NODES,
-} from "@services/nodes";
-import { getScenario, resolveEffectiveScenario } from "@services/scenarios";
+import { ISO_NODE_POSITIONS, ISO_WIRES, NODE_ICONS } from "@services/nodes";
+import { getTrackRegistry } from "@store/engineBridge";
 import { useAppDispatch, useAppSelector } from "@store/hooks";
-import {
-  getActiveScenarioOverrides,
-  openInspector,
-  setViewMode,
-} from "@store/pipelineSlice";
+import { openInspector, setViewMode } from "@store/pipelineSlice";
 import "./PipelineExplorer.scss";
 
 function computeNodeVisualState(
@@ -54,13 +45,10 @@ function computeNodeVisualState(
 export function PipelineExplorer() {
   const dispatch = useAppDispatch();
   const viewMode = useAppSelector((s) => s.pipeline.viewMode);
-  const scenarioId = useAppSelector((s) => s.pipeline.scenarioId);
-  const labParams = useAppSelector((s) => s.pipeline.labParams);
-  const engineState = useAppSelector((s) => s.pipeline.engineState);
+  const snapshot = useAppSelector((s) => s.pipeline.snapshot);
 
-  const overrides = getActiveScenarioOverrides(scenarioId, labParams);
-  const scenario = resolveEffectiveScenario(getScenario(scenarioId), overrides);
-  const isErrorScenario = scenario.resultStatus === "HALTED_ERROR";
+  const scenario = getTrackRegistry().getById(snapshot.scenarioId);
+  const isErrorScenario = snapshot.evaluation.resultStatus === "HALTED_ERROR";
 
   const handleInspect = (nodeIndex: number) => {
     dispatch(openInspector(nodeIndex));
@@ -111,25 +99,26 @@ export function PipelineExplorer() {
             <rect width="100%" height="100%" fill="url(#rfIsoGrid)" opacity="0.65" />
 
             <g>
-              {ISO_WIRES.map((wire, idx) => {
+              {scenario.edges.map((edge, idx) => {
+                const wire = ISO_WIRES[idx];
+                if (!wire) return null;
+
                 const isInTransit =
-                  engineState.isTransiting &&
-                  ((engineState.currentNode === wire.from &&
-                    engineState.transitionTarget === wire.to) ||
-                    (engineState.currentNode === wire.to &&
-                      engineState.transitionTarget === wire.from));
+                  snapshot.isTransiting &&
+                  ((snapshot.currentNode === edge.from && snapshot.transitionTarget === edge.to) ||
+                    (snapshot.currentNode === edge.to && snapshot.transitionTarget === edge.from));
 
                 const isWireActive =
                   isInTransit ||
-                  (engineState.direction === "DOWNSTREAM" && engineState.currentNode > idx) ||
-                  (engineState.direction === "UPSTREAM" &&
-                    engineState.currentNode <= idx &&
-                    idx < scenario.haltNode);
+                  (snapshot.direction === "DOWNSTREAM" && snapshot.currentNode > idx) ||
+                  (snapshot.direction === "UPSTREAM" &&
+                    snapshot.currentNode <= idx &&
+                    idx < snapshot.haltNode);
 
                 const isErrorReturnWire =
                   isErrorScenario &&
-                  engineState.direction === "UPSTREAM" &&
-                  idx < scenario.haltNode;
+                  snapshot.direction === "UPSTREAM" &&
+                  idx < snapshot.haltNode;
 
                 const wireClass = isInTransit
                   ? isErrorReturnWire
@@ -143,7 +132,7 @@ export function PipelineExplorer() {
 
                 return (
                   <path
-                    key={wire.from}
+                    key={`${edge.from}-${edge.to}`}
                     d={wire.d}
                     className={wireClass}
                     strokeDasharray="4 4"
@@ -154,62 +143,68 @@ export function PipelineExplorer() {
             </g>
 
             <g>
-              {ISO_NODE_POSITIONS.map((pos) => {
+              {scenario.nodes.map((node) => {
+                const fallbackPos = ISO_NODE_POSITIONS[node.index];
+                const x = node.coords?.x ?? fallbackPos?.x ?? 45 + node.index * 65;
+                const y = node.coords?.y ?? fallbackPos?.y ?? 110;
+                const displayName = fallbackPos?.name ?? node.name;
+                const displayIp = fallbackPos?.ip ?? node.badgeLabel ?? "";
+
                 const { state } = computeNodeVisualState(
-                  pos.index,
-                  engineState.currentNode,
-                  engineState.direction,
-                  scenario.haltNode,
-                  engineState.isTransiting,
-                  engineState.transitionTarget,
+                  node.index,
+                  snapshot.currentNode,
+                  snapshot.direction,
+                  snapshot.haltNode,
+                  snapshot.isTransiting,
+                  snapshot.transitionTarget,
                   isErrorScenario
                 );
-                const pillWidth = Math.max(52, Math.round(pos.name.length * 5.6 + 20));
-                const pillX = Math.round(pos.x - pillWidth / 2);
+                const pillWidth = Math.max(52, Math.round(displayName.length * 5.6 + 20));
+                const pillX = Math.round(x - pillWidth / 2);
 
                 return (
                   <g
-                    key={pos.id}
+                    key={node.id}
                     className={`rf-iso-node ${state.toLowerCase()}`}
-                    onClick={() => handleInspect(pos.index)}
+                    onClick={() => handleInspect(node.index)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        handleInspect(pos.index);
+                        handleInspect(node.index);
                       }
                     }}
                     cursor="pointer"
                     role="button"
                     tabIndex={0}
-                    aria-label={`Station 0${pos.index + 1}: ${pos.name} (${state})`}
+                    aria-label={`Station 0${node.index + 1}: ${displayName} (${state})`}
                   >
                     <rect
-                      x={pos.x - 32}
-                      y={pos.y - 28}
+                      x={x - 32}
+                      y={y - 28}
                       width="64"
                       height="64"
                       fill="transparent"
                       pointerEvents="all"
                     />
-                    <ellipse cx={pos.x} cy={pos.y + 8} rx="24" ry="12" className="rf-iso-node-halo" />
+                    <ellipse cx={x} cy={y + 8} rx="24" ry="12" className="rf-iso-node-halo" />
                     <g
                       className="rf-iso-node-icon"
-                      transform={`translate(${pos.x - 16}, ${pos.y - 12})`}
-                      dangerouslySetInnerHTML={{ __html: NODE_ICONS[pos.id] ?? "" }}
+                      transform={`translate(${x - 16}, ${y - 12})`}
+                      dangerouslySetInnerHTML={{ __html: NODE_ICONS[node.iconKey] ?? "" }}
                     />
                     <rect
                       x={pillX}
-                      y={pos.y + 19}
+                      y={y + 19}
                       width={pillWidth}
                       height="17"
                       rx="3"
                       className="rf-iso-label-bg"
                     />
-                    <text x={pos.x} y={pos.y + 31} className="rf-iso-node-label" textAnchor="middle">
-                      {pos.name}
+                    <text x={x} y={y + 31} className="rf-iso-node-label" textAnchor="middle">
+                      {displayName}
                     </text>
-                    <text x={pos.x} y={pos.y + 42} className="rf-iso-node-ip" textAnchor="middle">
-                      {pos.ip}
+                    <text x={x} y={y + 42} className="rf-iso-node-ip" textAnchor="middle">
+                      {displayIp}
                     </text>
                   </g>
                 );
@@ -221,48 +216,47 @@ export function PipelineExplorer() {
         <div className="rf-pipeline-track">
           <div className="rf-track-rail" aria-hidden="true" />
           <div className="rf-subway-track-nodes">
-            {PIPELINE_NODES.map((cfg) => {
+            {scenario.nodes.map((node) => {
               const { state, badgeText } = computeNodeVisualState(
-                cfg.index,
-                engineState.currentNode,
-                engineState.direction,
-                scenario.haltNode,
-                engineState.isTransiting,
-                engineState.transitionTarget,
+                node.index,
+                snapshot.currentNode,
+                snapshot.direction,
+                snapshot.haltNode,
+                snapshot.isTransiting,
+                snapshot.transitionTarget,
                 isErrorScenario
               );
-              const stateClass =
-                state === "TRANSIT" ? "in-transit" : state.toLowerCase();
+              const stateClass = state === "TRANSIT" ? "in-transit" : state.toLowerCase();
 
               return (
                 <div
-                  key={cfg.id}
+                  key={node.id}
                   className={`rf-node-row ${stateClass}`}
                   role="button"
                   tabIndex={0}
-                  onClick={() => handleInspect(cfg.index)}
+                  onClick={() => handleInspect(node.index)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      handleInspect(cfg.index);
+                      handleInspect(node.index);
                     }
                   }}
-                  aria-label={`Inspect ${cfg.name}`}
+                  aria-label={`Inspect ${node.name}`}
                 >
                   <div
                     className="rf-node-station-dot"
-                    dangerouslySetInnerHTML={{ __html: cfg.iconSvg }}
+                    dangerouslySetInnerHTML={{ __html: NODE_ICONS[node.iconKey] ?? "" }}
                   />
                   <div className="rf-node-card">
                     <div className="rf-node-info-col">
                       <div className="rf-node-header-line">
-                        <span className="rf-node-name">{cfg.name}</span>
+                        <span className="rf-node-name">{node.name}</span>
                         <div className="rf-node-meta-group">
-                          <span className="rf-node-ip">{cfg.ipAddress}</span>
+                          {node.badgeLabel && <span className="rf-node-ip">{node.badgeLabel}</span>}
                           <span className="rf-node-badge">{badgeText}</span>
                         </div>
                       </div>
-                      <span className="rf-node-role">{cfg.subtext}</span>
+                      <span className="rf-node-role">{node.subtext}</span>
                     </div>
                   </div>
                 </div>

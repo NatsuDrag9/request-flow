@@ -13,7 +13,7 @@ const STATUS_BADGE_MAP: Record<string, { label: string; tone: "idle" | "active" 
 export function Header() {
   const dispatch = useAppDispatch();
   const theme = useAppSelector((s) => s.pipeline.theme);
-  const status = useAppSelector((s) => s.pipeline.engineState.status);
+  const status = useAppSelector((s) => s.pipeline.snapshot.status);
   const badge = STATUS_BADGE_MAP[status] ?? { label: "RDY", tone: "idle" };
 
   return (

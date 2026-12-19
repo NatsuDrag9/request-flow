@@ -1,27 +1,14 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { StorageEngine } from "@services/storage";
-import pipelineReducer from "./pipelineSlice";
+import { persistenceStore } from "./engineBridge";
 import { createPersistenceMiddleware } from "./persistenceMiddleware";
-
-function getSafeStorageEngine(): StorageEngine | null {
-  try {
-    if (typeof window !== "undefined" && window.localStorage) {
-      return new StorageEngine(window.localStorage);
-    }
-  } catch {
-    // Restricted storage environment
-  }
-  return null;
-}
-
-export const storageEngine = getSafeStorageEngine();
+import pipelineReducer from "./pipelineSlice";
 
 export const store = configureStore({
   reducer: {
     pipeline: pipelineReducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(createPersistenceMiddleware(storageEngine)),
+    getDefaultMiddleware().concat(createPersistenceMiddleware(persistenceStore)),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

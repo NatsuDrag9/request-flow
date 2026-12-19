@@ -1,72 +1,144 @@
-import { PipelineEngine } from "@services/engine";
-import type { EngineState } from "@services/types";
-import type { LabParameterOverrides } from "@services/scenarios";
+import {
+  IndexedDbPersistenceStore,
+  PlaybackController,
+  ScenarioJsonValidator,
+  ScenarioRunnerOrchestrator,
+  StateSerializer,
+  type RunnerSnapshot,
+  type ScenarioMode,
+  type TrackParameterValue,
+} from "@services/runner";
+import { createDefaultTrackRegistry } from "@tracks/index";
 import type { AppDispatch } from "./index";
-import { recordPipelineComplete, syncEngineState } from "./pipelineSlice";
+import {
+  hydrateFromStorage,
+  recordPipelineComplete,
+  resetAllStorage,
+  selectScenario,
+  syncSnapshot,
+} from "./pipelineSlice";
 
-let engineInstance: PipelineEngine | null = null;
+const registry = createDefaultTrackRegistry();
+
+function getFallbackStorageBackend() {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      return window.localStorage;
+    }
+  } catch {
+    // Restricted storage environment
+  }
+  return null;
+}
+
+export const persistenceStore = new IndexedDbPersistenceStore({
+  fallbackBackend: getFallbackStorageBackend(),
+});
+
+let orchestratorInstance: ScenarioRunnerOrchestrator | null = null;
 let activeDispatch: AppDispatch | null = null;
 let subscribed = false;
 
-export function getEngine(): PipelineEngine {
-  if (!engineInstance) {
-    engineInstance = new PipelineEngine({
-      scenarioId: "order_create",
-      stayDurationMs: 1200,
-      transitionDurationMs: 550,
+export function getTrackRegistry() {
+  return registry;
+}
+
+export function getOrchestrator(): ScenarioRunnerOrchestrator {
+  if (!orchestratorInstance) {
+    orchestratorInstance = new ScenarioRunnerOrchestrator({
+      registry,
+      initialScenarioId: "order_create",
+      initialMode: "works",
+      playback: new PlaybackController({
+        stayDurationMs: 1200,
+        transitionDurationMs: 550,
+      }),
+      persistence: persistenceStore,
+      serializer: new StateSerializer(new ScenarioJsonValidator()),
     });
   }
-  return engineInstance;
+  return orchestratorInstance;
 }
 
 export function initEngineBridge(dispatch: AppDispatch): void {
   activeDispatch = dispatch;
-  const engine = getEngine();
+  const orchestrator = getOrchestrator();
   if (!subscribed) {
-    engine.on("stateChange", (nextState) => {
-      activeDispatch?.(syncEngineState(nextState as EngineState));
+    orchestrator.on("snapshot", (snap: RunnerSnapshot) => {
+      activeDispatch?.(syncSnapshot(snap));
     });
-    engine.on("complete", (finalState) => {
-      activeDispatch?.(
-        recordPipelineComplete({ scenarioId: (finalState as EngineState).scenarioId })
-      );
+    orchestrator.on("complete", (snap: RunnerSnapshot) => {
+      activeDispatch?.(recordPipelineComplete({ scenarioId: snap.scenarioId }));
     });
     subscribed = true;
   }
-  activeDispatch(syncEngineState(engine.getState()));
+
+  activeDispatch(syncSnapshot(orchestrator.getSnapshot()));
+
+  void persistenceStore.load().then((persisted) => {
+    activeDispatch?.(hydrateFromStorage(persisted));
+    const currentId = orchestrator.getSnapshot().scenarioId;
+    const saved = persisted.savedConfigs[currentId];
+    if (saved) {
+      orchestrator.setMode(saved.mode);
+      orchestrator.setParams(saved.params);
+    }
+  });
 }
 
 export function engineTogglePlayPause(): void {
-  const engine = getEngine();
-  const state = engine.getState();
-  if (state.status === "IN_FLIGHT") {
-    engine.pause();
+  const orchestrator = getOrchestrator();
+  if (orchestrator.getSnapshot().status === "IN_FLIGHT") {
+    orchestrator.pause();
   } else {
-    engine.start();
+    orchestrator.start();
   }
 }
 
 export function engineStepForward(): void {
-  getEngine().stepForward();
+  getOrchestrator().stepForward();
 }
 
 export function engineStepBack(): void {
-  getEngine().stepBackward();
+  getOrchestrator().stepBackward();
 }
 
 export function engineReset(): void {
-  getEngine().reset();
+  getOrchestrator().reset();
 }
 
 export function engineSelectScenario(
   scenarioId: string,
-  overrides: LabParameterOverrides | null
+  savedConfig?: { mode: ScenarioMode; params: Record<string, TrackParameterValue> } | null
 ): void {
-  const engine = getEngine();
-  engine.setLabOverrides(overrides);
-  engine.setScenario(scenarioId);
+  const orchestrator = getOrchestrator();
+  orchestrator.selectScenario(scenarioId);
+  if (savedConfig) {
+    orchestrator.setMode(savedConfig.mode);
+    orchestrator.setParams(savedConfig.params);
+  } else {
+    orchestrator.setMode("works");
+  }
+  activeDispatch?.(selectScenario(scenarioId));
 }
 
-export function engineSetLabOverrides(overrides: LabParameterOverrides | null): void {
-  getEngine().setLabOverrides(overrides);
+export function engineSetMode(mode: ScenarioMode): void {
+  getOrchestrator().setMode(mode);
+}
+
+export function engineSetParam(id: string, value: TrackParameterValue): void {
+  getOrchestrator().setParams({ [id]: value });
+}
+
+export function engineResetScenarioDefaults(): void {
+  const orchestrator = getOrchestrator();
+  const active = orchestrator.getActiveScenario();
+  orchestrator.setMode("works");
+  orchestrator.setParams({ ...active.defaultParams });
+}
+
+export async function engineResetAllStorage(): Promise<void> {
+  const fresh = await persistenceStore.reset();
+  activeDispatch?.(resetAllStorage(fresh));
+  engineResetScenarioDefaults();
 }

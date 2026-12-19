@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import reducer, {
-  getActiveScenarioOverrides,
+  hasCustomLabOverrides,
   openInspector,
-  selectScenario,
-  setLabParam,
   setViewMode,
   toggleTheme,
 } from "@store/pipelineSlice";
@@ -30,20 +28,16 @@ describe("pipelineSlice", () => {
     expect(inspected.inspectedNodeIndex).toBe(3);
   });
 
-  it("tracks lab parameter overrides relative to scenario defaults", () => {
-    const initial = reducer(undefined, { type: "@@INIT" });
-    expect(getActiveScenarioOverrides("order_create", initial.labParams)).toBeNull();
-
-    const withViewer = reducer(
-      initial,
-      setLabParam({ param: "userRole", value: "viewer" })
+  it("detects custom lab overrides relative to scenario defaults and mode", () => {
+    const defaults = { rateLimiter: true, userRole: "member" };
+    expect(hasCustomLabOverrides(defaults, { rateLimiter: true, userRole: "member" }, "works")).toBe(
+      false
     );
-    expect(getActiveScenarioOverrides("order_create", withViewer.labParams)).toEqual({
-      userRole: "viewer",
-    });
-
-    const switched = reducer(withViewer, selectScenario("rbac_restriction"));
-    expect(switched.labParams.userRole).toBe("viewer");
-    expect(getActiveScenarioOverrides("rbac_restriction", switched.labParams)).toBeNull();
+    expect(hasCustomLabOverrides(defaults, { rateLimiter: true, userRole: "viewer" }, "works")).toBe(
+      true
+    );
+    expect(hasCustomLabOverrides(defaults, { rateLimiter: true, userRole: "member" }, "breaks")).toBe(
+      true
+    );
   });
 });

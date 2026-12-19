@@ -1,25 +1,23 @@
 import { useEffect } from "react";
-import { getAllScenarios } from "@services/scenarios";
-import { engineSelectScenario } from "@store/engineBridge";
+import type { TrackId } from "@services/runner/types";
+import { engineSelectScenario, getTrackRegistry } from "@store/engineBridge";
 import { useAppDispatch, useAppSelector } from "@store/hooks";
-import {
-  getDefaultLabParamsForScenario,
-  selectScenario,
-  setPickerOpen,
-} from "@store/pipelineSlice";
+import { setPickerOpen } from "@store/pipelineSlice";
 import "./ScenarioPickerModal.scss";
 
-const CATEGORY_LABELS: Record<"auth" | "perimeter" | "database", string> = {
-  auth: "AUTH & ACCESS CONTROL",
-  perimeter: "PERIMETER & RATE LIMITING",
-  database: "DATABASE & CONCURRENCY",
+const TRACK_LABELS: Record<TrackId, string> = {
+  "backend-db": "API / BACKEND & DATABASE",
+  frontend: "FRONTEND PERFORMANCE",
+  rag: "RAG RETRIEVAL",
+  "agentic-ai": "AGENTIC AI",
+  custom: "CUSTOM SCENARIOS",
 };
 
 export function ScenarioPickerModal() {
   const dispatch = useAppDispatch();
   const pickerOpen = useAppSelector((s) => s.pipeline.pickerOpen);
   const activeScenarioId = useAppSelector((s) => s.pipeline.scenarioId);
-  const savedConfigs = useAppSelector((s) => s.pipeline.savedScenarioConfigs);
+  const savedConfigs = useAppSelector((s) => s.pipeline.savedConfigs);
 
   useEffect(() => {
     if (!pickerOpen) return;
@@ -32,14 +30,12 @@ export function ScenarioPickerModal() {
 
   if (!pickerOpen) return null;
 
-  const scenarios = getAllScenarios();
-  const categories = ["auth", "perimeter", "database"] as const;
+  const scenarios = getTrackRegistry().getAll();
+  const trackIds = Array.from(new Set(scenarios.map((sc) => sc.trackId)));
 
   const handleSelect = (id: string) => {
-    const saved = savedConfigs[id];
-    const nextParams = { ...getDefaultLabParamsForScenario(id), ...saved };
-    dispatch(selectScenario(id));
-    engineSelectScenario(id, saved ? nextParams : null);
+    const saved = savedConfigs[id] ?? null;
+    engineSelectScenario(id, saved);
   };
 
   return (
@@ -69,26 +65,33 @@ export function ScenarioPickerModal() {
           </button>
         </div>
         <div className="rf-modal-body">
-          {categories.map((cat) => {
-            const list = scenarios.filter((sc) => sc.category === cat);
+          {trackIds.map((trackId) => {
+            const list = scenarios.filter((sc) => sc.trackId === trackId);
             if (list.length === 0) return null;
             return (
-              <div key={cat} className="rf-scenario-group">
-                <div className="rf-scenario-category-header">{CATEGORY_LABELS[cat]}</div>
-                {list.map((sc) => (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    className={`rf-scenario-option-card ${sc.id === activeScenarioId ? "active" : ""}`}
-                    onClick={() => handleSelect(sc.id)}
-                  >
-                    <div className="rf-scenario-option-info">
-                      <span className="rf-scenario-option-name">{sc.name}</span>
-                      <span className="rf-scenario-option-summary">{sc.summary}</span>
-                    </div>
-                    <span className="rf-scenario-option-badge">HTTP {sc.code}</span>
-                  </button>
-                ))}
+              <div key={trackId} className="rf-scenario-group">
+                <div className="rf-scenario-category-header">
+                  {TRACK_LABELS[trackId] ?? trackId.toUpperCase()}
+                </div>
+                {list.map((sc) => {
+                  const previewEval = sc.evaluate("works", sc.defaultParams);
+                  return (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      className={`rf-scenario-option-card ${sc.id === activeScenarioId ? "active" : ""}`}
+                      onClick={() => handleSelect(sc.id)}
+                    >
+                      <div className="rf-scenario-option-info">
+                        <span className="rf-scenario-option-name">{sc.name}</span>
+                        <span className="rf-scenario-option-summary">{sc.summary}</span>
+                      </div>
+                      <span className="rf-scenario-option-badge">
+                        {previewEval.outcomeBadge}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             );
           })}

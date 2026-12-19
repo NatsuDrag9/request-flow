@@ -1,13 +1,14 @@
-import { useAppDispatch, useAppSelector } from "@store/hooks";
-import { engineSetLabOverrides } from "@store/engineBridge";
+import type { TrackParameter } from "@services/runner/types";
 import {
-  getActiveScenarioOverrides,
-  getDefaultLabParamsForScenario,
+  engineResetScenarioDefaults,
+  engineSetParam,
+  getTrackRegistry,
+} from "@store/engineBridge";
+import { useAppDispatch, useAppSelector } from "@store/hooks";
+import {
   resetActiveScenarioConfig,
   saveActiveScenarioConfig,
-  setLabParam,
   setToast,
-  type LabParams,
 } from "@store/pipelineSlice";
 import "./LabDrawer.scss";
 
@@ -15,15 +16,11 @@ export function LabDrawer() {
   const dispatch = useAppDispatch();
   const labOpen = useAppSelector((s) => s.pipeline.labOpen);
   const scenarioId = useAppSelector((s) => s.pipeline.scenarioId);
-  const labParams = useAppSelector((s) => s.pipeline.labParams);
+  const params = useAppSelector((s) => s.pipeline.params);
 
   if (!labOpen) return null;
 
-  const updateParam = <K extends keyof LabParams>(param: K, value: LabParams[K]) => {
-    dispatch(setLabParam({ param, value }));
-    const nextParams = { ...labParams, [param]: value };
-    engineSetLabOverrides(getActiveScenarioOverrides(scenarioId, nextParams));
-  };
+  const scenario = getTrackRegistry().getById(scenarioId);
 
   const handleSave = () => {
     dispatch(saveActiveScenarioConfig());
@@ -32,88 +29,63 @@ export function LabDrawer() {
 
   const handleReset = () => {
     dispatch(resetActiveScenarioConfig());
-    const defaults = getDefaultLabParamsForScenario(scenarioId);
-    engineSetLabOverrides(getActiveScenarioOverrides(scenarioId, defaults));
+    engineResetScenarioDefaults();
     dispatch(setToast("Lab config reset"));
   };
 
-  return (
-    <div className="rf-lab-panel" role="region" aria-label="Lab Controls">
-      <div className="rf-lab-panel-row">
-        <span className="rf-lab-panel-label">Token Bucket Rate Limiter</span>
+  const renderParamControl = (param: TrackParameter) => {
+    const currentValue = params[param.id] ?? param.defaultValue;
+
+    if (param.type === "boolean") {
+      const boolVal = Boolean(currentValue);
+      return (
         <div className="rf-lab-toggle-group">
           <button
             type="button"
-            className={`rf-lab-toggle-btn ${labParams.rateLimiter ? "active" : ""}`}
-            onClick={() => updateParam("rateLimiter", true)}
+            className={`rf-lab-toggle-btn ${boolVal ? "active" : ""}`}
+            onClick={() => engineSetParam(param.id, true)}
           >
             ON (Cap: 5)
           </button>
           <button
             type="button"
-            className={`rf-lab-toggle-btn ${!labParams.rateLimiter ? "active" : ""}`}
-            onClick={() => updateParam("rateLimiter", false)}
+            className={`rf-lab-toggle-btn ${!boolVal ? "active" : ""}`}
+            onClick={() => engineSetParam(param.id, false)}
           >
             OFF (Burst 429)
           </button>
         </div>
-      </div>
+      );
+    }
 
-      <div className="rf-lab-panel-row">
-        <span className="rf-lab-panel-label">User Role (RBAC Policy)</span>
+    if (param.type === "select" && param.options) {
+      return (
         <div className="rf-lab-toggle-group">
-          {(["viewer", "member", "admin"] as const).map((role) => (
+          {param.options.map((opt) => (
             <button
-              key={role}
+              key={opt.value}
               type="button"
-              className={`rf-lab-toggle-btn ${labParams.userRole === role ? "active" : ""}`}
-              onClick={() => updateParam("userRole", role)}
+              className={`rf-lab-toggle-btn ${currentValue === opt.value ? "active" : ""}`}
+              onClick={() => engineSetParam(param.id, opt.value)}
             >
-              {role === "viewer" ? "Viewer (403)" : role.charAt(0).toUpperCase() + role.slice(1)}
+              {opt.label}
             </button>
           ))}
         </div>
-      </div>
+      );
+    }
 
-      <div className="rf-lab-panel-row">
-        <span className="rf-lab-panel-label">DB Query Latency</span>
-        <div className="rf-lab-toggle-group">
-          <button
-            type="button"
-            className={`rf-lab-toggle-btn ${labParams.latency === "normal" ? "active" : ""}`}
-            onClick={() => updateParam("latency", "normal")}
-          >
-            Normal (15ms)
-          </button>
-          <button
-            type="button"
-            className={`rf-lab-toggle-btn ${labParams.latency === "lag" ? "active" : ""}`}
-            onClick={() => updateParam("latency", "lag")}
-          >
-            1.5s Lag (504/Slow)
-          </button>
-        </div>
-      </div>
+    return null;
+  };
 
-      <div className="rf-lab-panel-row">
-        <span className="rf-lab-panel-label">Concurrency Control</span>
-        <div className="rf-lab-toggle-group">
-          <button
-            type="button"
-            className={`rf-lab-toggle-btn ${labParams.concurrency === "idempotent" ? "active" : ""}`}
-            onClick={() => updateParam("concurrency", "idempotent")}
-          >
-            Idempotent (UUID)
-          </button>
-          <button
-            type="button"
-            className={`rf-lab-toggle-btn ${labParams.concurrency === "cas" ? "active" : ""}`}
-            onClick={() => updateParam("concurrency", "cas")}
-          >
-            CAS Lock (409)
-          </button>
+  return (
+    <div className="rf-lab-panel" role="region" aria-label="Lab Controls">
+      {scenario.parameters.map((param) => (
+        <div key={param.id} className="rf-lab-panel-row">
+          <span className="rf-lab-panel-label">{param.label}</span>
+          {renderParamControl(param)}
         </div>
-      </div>
+      ))}
 
       <div className="rf-lab-actions-row">
         <button type="button" className="rf-btn-save-config" onClick={handleSave}>

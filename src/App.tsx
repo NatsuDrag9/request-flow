@@ -11,8 +11,7 @@ import { PipelineExplorer } from "@features/pipeline-explorer/PipelineExplorer";
 import { StageInspector } from "@features/stage-inspector/StageInspector";
 import { initEngineBridge } from "@store/engineBridge";
 import { useAppDispatch, useAppSelector } from "@store/hooks";
-import { storageEngine } from "@store/index";
-import { hydrateFromStorage, setToast } from "@store/pipelineSlice";
+import { setToast } from "@store/pipelineSlice";
 
 export function App() {
   const dispatch = useAppDispatch();
@@ -20,9 +19,6 @@ export function App() {
   const toastMessage = useAppSelector((s) => s.pipeline.toastMessage);
 
   useEffect(() => {
-    if (storageEngine) {
-      dispatch(hydrateFromStorage(storageEngine.load()));
-    }
     initEngineBridge(dispatch);
   }, [dispatch]);
 

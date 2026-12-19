@@ -1,5 +1,5 @@
 import type { Middleware } from "@reduxjs/toolkit";
-import { StorageEngine } from "@services/storage";
+import type { IPersistenceStore } from "@services/runner";
 import {
   recordPipelineComplete,
   resetActiveScenarioConfig,
@@ -9,26 +9,25 @@ import {
 } from "./pipelineSlice";
 
 export function createPersistenceMiddleware(
-  storage: StorageEngine | null
+  store: IPersistenceStore
 ): Middleware<unknown, { pipeline: PipelineUiState }> {
   return (storeApi) => (next) => (action) => {
     const result = next(action);
-    if (!storage) return result;
 
-    const state = storeApi.getState().pipeline;
     if (
       toggleTheme.match(action) ||
       saveActiveScenarioConfig.match(action) ||
-      resetActiveScenarioConfig.match(action)
+      resetActiveScenarioConfig.match(action) ||
+      recordPipelineComplete.match(action)
     ) {
-      const current = storage.load();
-      storage.save({
-        ...current,
+      const state = storeApi.getState().pipeline;
+      void store.save({
+        schemaVersion: 1,
         themePreference: state.theme,
-        savedScenarioConfigs: state.savedScenarioConfigs,
+        totalRuns: state.totalRuns,
+        scenarioRuns: state.scenarioRuns,
+        savedConfigs: state.savedConfigs,
       });
-    } else if (recordPipelineComplete.match(action)) {
-      storage.recordRun(action.payload.scenarioId);
     }
 
     return result;

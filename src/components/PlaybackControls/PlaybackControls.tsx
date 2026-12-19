@@ -3,10 +3,11 @@ import {
   engineStepBack,
   engineStepForward,
   engineTogglePlayPause,
+  getTrackRegistry,
 } from "@store/engineBridge";
 import { useAppDispatch, useAppSelector } from "@store/hooks";
 import {
-  getActiveScenarioOverrides,
+  hasCustomLabOverrides,
   openInspector,
   setInfoOpen,
 } from "@store/pipelineSlice";
@@ -14,12 +15,15 @@ import "./PlaybackControls.scss";
 
 export function PlaybackControls() {
   const dispatch = useAppDispatch();
-  const scenarioId = useAppSelector((s) => s.pipeline.scenarioId);
-  const labParams = useAppSelector((s) => s.pipeline.labParams);
-  const engineState = useAppSelector((s) => s.pipeline.engineState);
+  const snapshot = useAppSelector((s) => s.pipeline.snapshot);
+  const scenario = getTrackRegistry().getById(snapshot.scenarioId);
 
-  const isPlaying = engineState.status === "IN_FLIGHT";
-  const hasLabOverrides = Boolean(getActiveScenarioOverrides(scenarioId, labParams));
+  const isPlaying = snapshot.status === "IN_FLIGHT";
+  const hasLabOverrides = hasCustomLabOverrides(
+    scenario.defaultParams,
+    snapshot.params,
+    snapshot.mode
+  );
 
   return (
     <div className="rf-controls-grid">
@@ -50,7 +54,7 @@ export function PlaybackControls() {
       <button
         type="button"
         className="rf-btn-retro rf-btn-retro--secondary"
-        onClick={() => dispatch(openInspector(engineState.currentNode))}
+        onClick={() => dispatch(openInspector(snapshot.currentNode))}
       >
         [ 🔍 INSPECT WIRE ]
       </button>
