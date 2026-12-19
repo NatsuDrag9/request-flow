@@ -6,70 +6,70 @@ These rules govern all agent and human engineering on **RequestFlow** and must b
 
 ## 1. Tech Stack & Environment Versions
 
-- **Host & Runtime**: Node.js `v20.19.x`, npm `10.8.x`, ES Modules (`"type": "module"`).
+- **Host & Runtime**: Node.js `v18+` / `v20+`, npm `9+`, ES Modules (`"type": "module"`).
 - **Language**: **TypeScript** (`^5.x` / ES2022) with strict type checking (`tsc --noEmit`).
-- **Feature-Level Type Encapsulation**: Create a separate `types.ts` file within each feature directory (`src/features/*/types.ts`) to encapsulate domain interfaces, state models, and event contracts locally. Never aggregate disparate feature types into a monolithic global file.
-- **Frontend Architecture**: Decoupled Modern Vanilla Web Components (ES2022 TypeScript/HTML5/CSS3 with CSS Custom Properties). Zero heavy framework overhead to ensure instant mobile execution.
-- **Simulated Backend Engine**: Headless, deterministic TypeScript state machine (`src/features/01-pipeline-explorer/engine.ts`) simulating HTTP/1.1, TLS 1.3 handshake, Nginx Gateway, and Express/Spring-style routing.
-- **Database Layer**:
-  - Deterministic PostgreSQL ACID transaction simulator (`src/features/01-pipeline-explorer/scenarios.ts`).
-  - Client-side persistence: Browser `localStorage` with explicit schema versioning and zero-loss migration handlers (`src/features/03-state-persistence/storage.ts`).
-- **Unit & Integration Test Runner**: **Vitest** (`^2.x`) with native TypeScript execution and in-memory speed.
-- **Bundler & Packaging**: Custom zero-dependency Node.js compiler (`scripts/bundle.js`) compiling modular source into a single self-contained `dist/index.html`.
+- **Frontend Architecture**: **React 18.3** + **Redux Toolkit** (`src/store/`) + modular **SCSS** (`src/styles/`).
+  - Centralized styles in `src/styles/` (`_colors.scss`, `_variables.scss`, `_mixins.scss`, `global.scss`).
+  - Use `rem` units exclusively in local `.scss` files with base `1rem = 10px` (`html { font-size: 62.5%; }`), and `em` for `@media` breakpoints. Avoid `px` units in local `.scss` files.
+  - Component structure: `src/components/<ComponentName>/<ComponentName>.{tsx,scss}`.
+  - Feature structure (`kebab-case`): `src/features/<feature-name>/<FeatureName>.{tsx,scss}`.
+- **Import Aliases**: Always use configured path aliases (`@/*`, `@styles/*`, `@services/*`, `@store/*`, `@features/*`, `@components/*`, and `@tracks/*` when added) in `tsconfig.json`, `vite.config.ts`, and `vitest.config.ts` instead of relative `../` parent traversals.
+- **Domain Services Layer**: Headless, deterministic, zero-DOM TypeScript services (`src/services/`) with **Doxygen-style JSDoc (`/** ... @example ... */`)** comments on every file, class, interface, and exported function.
+- **Persistence Layer**: Client-side persistence (`localStorage` v3 migration + IndexedDB in the generic runner) with explicit `schemaVersion`, validation, and non-destructive migration handlers.
+- **Unit & Integration Test Runner**: **Vitest** (`^2.x`) + **React Testing Library** (`jsdom` per-file via `// @vitest-environment jsdom`).
+- **Bundler & Packaging**: **Vite** (`^5.x`) + `@vitejs/plugin-react` + `sass` + `vite-plugin-singlefile` (outputting `dist/index.html` cleanly for Vercel and standard static cloud hosting).
 
 ---
 
 ## 2. Test-Driven Development (TDD) Mandate
 
 - **Strict TDD**: Write automated unit and integration tests before or alongside any business logic or bug fixes.
-- **Vitest Unit Testing**: All core modules (`src/core/`) must have dedicated unit tests executed via Vitest.
-- **Decoupled Architecture**: Core simulation and migration logic (`src/core/`) must have **zero DOM dependencies** (`window`, `document`, `localStorage` must be mocked or injected) to ensure 100% headless testability.
+- **Vitest Unit Testing**: All core services (`src/services/`), Redux slices (`src/store/`), and UI features (`src/features/`, `src/components/`) must have dedicated unit tests in `tests/` or `src/tests/unit-tests/`.
+- **Decoupled Architecture**: Domain simulation, validation, and migration logic (`src/services/`) must have **zero DOM dependencies** (`window`, `document`, `localStorage`, `indexedDB` must be mocked or injected) to ensure 100% headless testability.
 - **Standard Commands**:
+  - **Dev Server**: `npm run dev` (executes `vite`)
+  - **Typecheck / Lint**: `npm run typecheck` / `npm run lint` (executes `tsc --noEmit`)
   - **Run Tests**: `npm test` (executes `vitest run`)
   - **Test Watch Mode**: `npm run test:watch` (executes `vitest`)
-  - **Build Bundle**: `npm run build` (executes `node scripts/bundle.js`)
-  - **Lint / Syntax Check**: `npm run lint` (executes `node --check scripts/bundle.js src/core/*.js`)
-  - **Validate Pipeline**: `npm run validate` (runs lint + tests + bundle verification)
+  - **Build Production Bundle**: `npm run build` (executes `vite build && node scripts/verify-bundle.js`)
+  - **Preview Build**: `npm run preview` (serves `dist/` on `http://localhost:4173/`)
+  - **Validate Pipeline**: `npm run validate` (runs lint + tests + build verification)
 
 ---
 
-## 3. CloudCrane Platform Constraints
+## 3. Vercel & Standard Cloud Deployment Guidelines
 
-- **Single-File Distribution**: The production build (`dist/index.html`) must be completely self-contained (inline `<style>` and `<script>`), strictly under **1 MB** in size.
-- **No External CDNs**: External scripts, Google Fonts, and external stylesheets are blocked by CSP. Only local shelf scripts (`/_cc/lib/`) are permitted if needed.
-- **Forbidden Identifier `open`**: Never name a top-level variable or function `open` (`window.open` is locked; declaring it will crash the script and yield a blank page).
-- **No Browser Dialogs**: Never use `alert()`, `confirm()`, or `prompt()`. Use bottom action sheets or undo snackbars.
-- **Storage Quota**: Client storage (`localStorage`) must not exceed 5 MB and must handle storage exceptions gracefully.
+- **Primary Target**: **Vercel** (via `vercel.json`, `buildCommand: "npm run build"`, `outputDirectory: "dist"`) and any standard static cloud host (Netlify, Cloudflare Pages, GitHub Pages, S3/CDN).
+- **Offline-First & Deterministic**: Core scenarios, playback, evaluation, and explanations must run deterministically client-side without requiring any backend server or LLM API key.
+- **No Browser Dialogs**: Never use `alert()`, `confirm()`, or `prompt()`. Use accessible modals, inline confirmations, or toast notifications.
+- **Graceful Storage Handling**: Client storage (`localStorage` / `IndexedDB`) must handle quota/access exceptions gracefully without crashing.
+- **Optional CloudCrane Compatibility**: Keeping `dist/` clean, self-contained, and free of forbidden identifiers (`open`) allows optional deployment to CloudCrane without extra build forks, though CloudCrane is no longer the primary focus.
 
 ---
 
-## 4. Mobile PWA & Touch Standards
+## 4. Responsive & Mobile Touch Standards
 
 - **Viewport**: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`. Never disable user scaling (`user-scalable=no` or `maximum-scale=1` are forbidden).
 - **Safe Area Insets**: Fixed headers, bottom action bars, and bottom sheets must respect `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)`.
-- **Height Units**: Use `100dvh` for full-screen layouts, never `100vh` (which runs under mobile navigation bars).
-- **Touch Targets**: All interactive elements (buttons, node cards, pills) must be at least **44x44 px** with $\ge 8\text{px}$ clearance.
-- **iOS Font Zoom**: All inputs, selects, and textareas must have `font-size: 16px` or higher.
-- **Accessibility & Contrast**: Text contrast ratio must be $\ge 4.5:1$. Support both light and dark modes with `color-scheme: dark light;` and `@media (prefers-color-scheme: dark)`. Support `@media (prefers-reduced-motion: reduce)`.
+- **Height Units**: Use `100dvh` for full-screen layouts, never `100vh`.
+- **Touch Targets**: All interactive elements (buttons, node cards, pills) must be at least **4.4rem × 4.4rem** (44×44 px) with `>= 0.8rem` (8px) clearance.
+- **iOS Font Zoom**: All inputs, selects, and textareas must have `font-size: 1.6rem` (16px) or higher.
+- **Desktop Responsiveness**: Support wide desktop viewports (`>= 64em` / 1024px) with side-by-side panels and zero bottom clipping at `1280×800`.
+- **Accessibility & Contrast**: Text contrast ratio must be `>= 4.5:1`. Support both light and dark modes (`color-scheme: dark light;` and `@media (prefers-color-scheme: dark)`). Support `@media (prefers-reduced-motion: reduce)`.
 
 ---
 
 ## 5. Quality & Release Verification Pipeline
 
-Before releasing any milestone or feature increment, strictly execute these 4 pipeline stages in order:
-1. **Build Locally**: Run `npm test` $\to$ **100% pass rate**; run `npm run build` $\to$ Bundle size $<1\text{ MB}$, zero syntax errors.
-2. **Built-in Browser Review**: Serve `dist/` on `http://localhost:4173/` for the human/developer to review visually and functionally in the IDE built-in browser tab.
-3. **Commit Files**: Stage and commit approved changes to git on branch **`main`**.
-4. **CloudCrane Build & Deploy**:
-   - Call `check_publish` $\to$ **0 problems, 0 warnings**.
-   - Call `publish_app` or `update_app` to deploy the verified bundle.
-   - Call `look_at_app` $\to$ Confirm mobile layout on $390\times 844$ viewport.
-   - Invoke `cloudcrane-qr` (`scripts/qr.js`) to generate and display the live scannable QR code and mobile install card.
+Before releasing any milestone or feature increment:
+1. **Validate Locally**: Run `npm run validate` → `tsc --noEmit` (0 errors), `vitest run` (100% pass rate), and production `vite build`.
+2. **Browser Agent Review**: Serve `dist/` on `http://localhost:4173/` (`npm run preview`) and run the `browser` agent to test the implementation once done, verifying visually/functionally on both desktop (`1280×800`) and mobile (`390×844`) viewports.
+3. **Commit & Push**: Commit approved changes on a feature branch (`feat/<name>`), push to origin, and merge into `main` once verified.
+4. **Deploy**: Deploy `main` (or preview branch) to **Vercel** / chosen cloud host. (CloudCrane deployment is optional.)
 
 ---
 
-## 6. Milestone & Roadmap Alignment
+## 6. Branching & Rollback Discipline
 
-- **Milestone Tracking**: Always consult `plan.md` (Section 3) to identify the current milestone, deliverables, and architecture requirements.
-- **Git Branch Discipline**: All work is tracked on the **`main`** branch.
-- **Rollback Discipline**: If a deployment degrades mobile UX or fails live testing, execute `rollback_app` immediately before continuing.
+- **Git Branch Discipline**: Develop new features and refactors on dedicated `feat/<name>` branches. Keep `main` clean and deployable.
+- **Rollback Discipline**: If a deployment degrades mobile or desktop UX, revert or roll back immediately via Vercel Deployments (or `git revert`) before continuing.
