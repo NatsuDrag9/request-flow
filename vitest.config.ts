@@ -14,6 +14,7 @@ export default defineConfig({
       "@store": path.resolve(rootDir, "src/store"),
       "@features": path.resolve(rootDir, "src/features"),
       "@components": path.resolve(rootDir, "src/components"),
+      "@tracks": path.resolve(rootDir, "src/tracks"),
     },
   },
   test: {

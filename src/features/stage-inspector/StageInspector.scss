@@ -121,6 +121,7 @@
 .rf-sheet-content {
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
   padding-bottom: 0.8rem;
   display: flex;
   flex-direction: column;
@@ -149,6 +150,10 @@
 
 .rf-wire-code-container {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   background: var(--bg-inset);
   border: 0.2rem solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -189,11 +194,15 @@
   color: var(--text-primary);
   white-space: pre-wrap;
   word-break: break-all;
-  max-height: 45dvh;
+  flex: 1;
+  min-height: 0;
+  max-height: 36dvh;
   overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin: 0;
 
   @include desktop {
-    max-height: 55dvh;
+    max-height: calc(100dvh - 54rem);
   }
 }
