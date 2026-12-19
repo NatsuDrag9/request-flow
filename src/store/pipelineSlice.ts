@@ -110,7 +110,6 @@ export const pipelineSlice = createSlice({
     },
     selectScenario(state, action: PayloadAction<string>) {
       state.scenarioId = action.payload;
-      state.pickerOpen = false;
     },
     toggleTheme(state) {
       state.theme = state.theme === "CRT_DARK" ? "PAPER_LIGHT" : "CRT_DARK";

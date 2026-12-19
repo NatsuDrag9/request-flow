@@ -1,10 +1,6 @@
-import { engineSetMode, getTrackRegistry } from "@store/engineBridge";
+import { getTrackRegistry } from "@store/engineBridge";
 import { useAppDispatch, useAppSelector } from "@store/hooks";
-import {
-  hasCustomLabOverrides,
-  setPickerOpen,
-  toggleLabOpen,
-} from "@store/pipelineSlice";
+import { hasCustomLabOverrides, setPickerOpen } from "@store/pipelineSlice";
 import "./ScenarioBar.scss";
 
 export function ScenarioBar() {
@@ -12,7 +8,6 @@ export function ScenarioBar() {
   const scenarioId = useAppSelector((s) => s.pipeline.scenarioId);
   const mode = useAppSelector((s) => s.pipeline.mode);
   const params = useAppSelector((s) => s.pipeline.params);
-  const labOpen = useAppSelector((s) => s.pipeline.labOpen);
   const pickerOpen = useAppSelector((s) => s.pipeline.pickerOpen);
 
   const scenario = getTrackRegistry().getById(scenarioId);
@@ -26,45 +21,19 @@ export function ScenarioBar() {
         onClick={() => dispatch(setPickerOpen(!pickerOpen))}
         aria-haspopup="dialog"
         aria-expanded={pickerOpen}
-        title="Select Simulation Scenario"
+        title="Configure Scenario, Mode & Lab Parameters"
       >
         <span className="rf-dropdown-label">SCENARIO:</span>
         <span className="rf-dropdown-value">{scenario.name}</span>
-        <span className="rf-dropdown-caret">▾</span>
-      </button>
-
-      <div className="rf-mode-toggle" role="group" aria-label="Execution Mode">
-        <button
-          type="button"
-          className={`rf-mode-btn ${mode === "works" ? "active works" : ""}`}
-          onClick={() => engineSetMode("works")}
-          aria-pressed={mode === "works"}
-        >
-          WORKS
-        </button>
-        <button
-          type="button"
-          className={`rf-mode-btn ${mode === "breaks" ? "active breaks" : ""}`}
-          onClick={() => engineSetMode("breaks")}
-          aria-pressed={mode === "breaks"}
-        >
-          BREAKS
-        </button>
-      </div>
-
-      <button
-        type="button"
-        className="rf-btn-lab-toggle"
-        onClick={() => dispatch(toggleLabOpen())}
-        aria-label="Toggle Lab Controls Drawer"
-        aria-expanded={labOpen}
-        title="Open Lab Controls Drawer"
-      >
-        <span>⚙ LAB</span>
-        <span className={`rf-lab-config-badge ${hasCustom ? "is-custom" : ""}`}>
-          {hasCustom ? "CUSTOM" : "DEFAULT"}
+        <span className="rf-bar-badges">
+          <span className={`rf-bar-mode-pill ${mode}`}>
+            {mode.toUpperCase()}
+          </span>
+          <span className={`rf-lab-config-badge ${hasCustom ? "is-custom" : ""}`}>
+            {hasCustom ? "LAB: CUSTOM" : "LAB: DEFAULT"}
+          </span>
         </span>
-        <span>{labOpen ? "▴" : "▾"}</span>
+        <span className="rf-dropdown-caret">▾</span>
       </button>
     </div>
   );

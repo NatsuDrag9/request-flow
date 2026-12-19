@@ -1,0 +1,66 @@
+@use "mixins" as *;
+
+.rf-mode-switch {
+  @include touch-target;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: transparent;
+  border: none;
+  padding: 0.4rem 0.2rem;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+}
+
+.rf-mode-switch-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04rem;
+  color: var(--text-tertiary);
+  transition: color 0.15s ease;
+
+  .rf-mode-switch.is-works &.active {
+    color: var(--accent-success);
+  }
+
+  .rf-mode-switch.is-breaks &.active {
+    color: var(--accent-error);
+  }
+}
+
+.rf-mode-switch-track {
+  position: relative;
+  width: 4.4rem;
+  height: 2.2rem;
+  border-radius: 99rem;
+  border: 0.2rem solid var(--border-strong);
+  background: var(--bg-inset);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.2rem;
+
+  .rf-mode-switch.is-works & {
+    border-color: var(--accent-success);
+    background: rgba(34, 197, 94, 0.18);
+  }
+
+  .rf-mode-switch.is-breaks & {
+    border-color: var(--accent-error);
+    background: rgba(239, 68, 68, 0.2);
+  }
+}
+
+.rf-mode-switch-thumb {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--accent-success);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+
+  .rf-mode-switch.is-breaks & {
+    transform: translateX(2.2rem);
+    background: var(--accent-error);
+  }
+}

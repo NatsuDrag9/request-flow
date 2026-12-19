@@ -85,8 +85,8 @@ describe("Custom Scenario Validation & Orchestrator Import/Export", () => {
       </Provider>
     );
 
-    // Open Lab drawer -> click [ ⇄ JSON I/O ]
-    fireEvent.click(screen.getByRole("button", { name: /Toggle Lab Controls Drawer/i }));
+    // Open Studio modal -> click [ ⇄ JSON I/O ]
+    fireEvent.click(screen.getByTitle("Configure Scenario, Mode & Lab Parameters"));
     fireEvent.click(screen.getByRole("button", { name: /JSON I\/O/i }));
 
     expect(screen.getByRole("dialog", { name: /JSON IMPORT \/ EXPORT/i })).toBeInTheDocument();

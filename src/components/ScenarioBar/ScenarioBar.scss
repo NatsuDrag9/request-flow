@@ -3,9 +3,7 @@
 .rf-top-controls-row {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
   width: 100%;
-  flex-wrap: wrap;
 }
 
 .rf-btn-scenario-dropdown {
@@ -16,10 +14,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex: 1 1 20rem;
+  width: 100%;
   min-width: 0;
   text-align: left;
   gap: 0.8rem;
+  flex-wrap: wrap;
 }
 
 .rf-dropdown-label {
@@ -30,68 +29,43 @@
 }
 
 .rf-dropdown-value {
-  flex: 1;
+  flex: 1 1 14rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-primary);
 }
 
-.rf-dropdown-caret {
-  font-size: 1.3rem;
-  color: var(--text-tertiary);
-}
-
-.rf-mode-toggle {
+.rf-bar-badges {
   display: inline-flex;
-  border: 0.2rem solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-inset);
-  overflow: hidden;
+  align-items: center;
+  gap: 0.6rem;
   flex-shrink: 0;
 }
 
-.rf-mode-btn {
-  @include touch-target;
-  font-family: var(--font-mono);
-  font-size: 1rem;
+.rf-bar-mode-pill {
+  font-size: 0.95rem;
   font-weight: 700;
-  padding: 0 1rem;
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm);
   letter-spacing: 0.04rem;
 
-  &.active.works {
+  &.works {
     background: var(--accent-success);
     color: #0b0d0b;
   }
 
-  &.active.breaks {
+  &.breaks {
     background: var(--accent-error);
     color: #ffffff;
   }
 }
 
-.rf-btn-lab-toggle {
-  @include retro-button;
-  @include touch-target;
-  font-size: 1.1rem;
-  padding: 0 1rem;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
 .rf-lab-config-badge {
   font-size: 0.9rem;
   font-weight: 700;
-  padding: 0.2rem 0.4rem;
-  border-radius: 0.2rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--bg-surface);
   color: var(--text-tertiary);
   border: 0.1rem solid var(--border-subtle);
@@ -101,4 +75,10 @@
     color: var(--border-active);
     border-color: var(--border-active);
   }
+}
+
+.rf-dropdown-caret {
+  font-size: 1.3rem;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
 }

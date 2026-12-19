@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Header } from "@components/Header/Header";
 import { Footer } from "@components/Footer/Footer";
 import { ScenarioBar } from "@components/ScenarioBar/ScenarioBar";
-import { LabDrawer } from "@components/LabDrawer/LabDrawer";
 import { TelemetryWell } from "@components/TelemetryWell/TelemetryWell";
 import { PlaybackControls } from "@components/PlaybackControls/PlaybackControls";
 import { ScenarioPickerModal } from "@components/ScenarioPickerModal/ScenarioPickerModal";
@@ -41,7 +40,6 @@ export function App() {
       <main className="app-main">
         <div className="workstation-chassis">
           <ScenarioBar />
-          <LabDrawer />
           <PipelineExplorer />
           <TelemetryWell />
         </div>
