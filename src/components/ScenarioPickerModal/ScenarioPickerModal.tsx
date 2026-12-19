@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import type { TrackId } from "@services/runner/types";
 import { engineSelectScenario, getTrackRegistry } from "@store/engineBridge";
 import { useAppDispatch, useAppSelector } from "@store/hooks";
-import { setPickerOpen } from "@store/pipelineSlice";
+import { setImportExportOpen, setPickerOpen } from "@store/pipelineSlice";
 import "./ScenarioPickerModal.scss";
 
 const TRACK_LABELS: Record<TrackId, string> = {
@@ -55,14 +55,26 @@ export function ScenarioPickerModal() {
           <div className="rf-modal-title" id="rfPickerTitle">
             SELECT OPERATIONAL SCENARIO
           </div>
-          <button
-            type="button"
-            className="rf-modal-close-btn"
-            onClick={() => dispatch(setPickerOpen(false))}
-            aria-label="Close scenario picker"
-          >
-            [ ✕ ]
-          </button>
+          <div className="rf-modal-header-actions">
+            <button
+              type="button"
+              className="rf-btn-json-io"
+              onClick={() => {
+                dispatch(setPickerOpen(false));
+                dispatch(setImportExportOpen(true));
+              }}
+            >
+              [ ⇄ JSON I/O ]
+            </button>
+            <button
+              type="button"
+              className="rf-modal-close-btn"
+              onClick={() => dispatch(setPickerOpen(false))}
+              aria-label="Close scenario picker"
+            >
+              [ ✕ ]
+            </button>
+          </div>
         </div>
         <div className="rf-modal-body">
           {trackIds.map((trackId) => {

@@ -1,0 +1,120 @@
+@use "mixins" as *;
+
+.rf-io-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  padding: 1rem 1.2rem 0;
+}
+
+.rf-io-tab-btn {
+  @include touch-target;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: var(--bg-card);
+  border: 0.2rem solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &.active {
+    border-color: var(--border-active);
+    color: var(--border-active);
+    background: var(--bg-inset);
+  }
+}
+
+.rf-io-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rf-io-code-preview {
+  background: var(--bg-inset);
+  border: 0.2rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  line-height: 1.4;
+  color: var(--text-primary);
+  max-height: 36dvh;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rf-io-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.rf-io-file-label {
+  @include retro-button;
+  @include touch-target;
+  font-size: 1.1rem;
+  padding: 0 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rf-io-file-input {
+  display: none;
+}
+
+.rf-io-textarea {
+  width: 100%;
+  min-height: 18rem;
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  border: 0.2rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.rf-io-errors {
+  background: rgba(239, 68, 68, 0.12);
+  border: 0.1rem solid var(--accent-error);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  color: var(--accent-error);
+  font-size: 1.15rem;
+
+  ul {
+    margin-top: 0.4rem;
+    padding-left: 1.6rem;
+  }
+}
+
+.rf-io-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.rf-io-btn {
+  @include retro-button;
+  @include touch-target;
+  font-size: 1.1rem;
+  padding: 0 1.2rem;
+  flex: 1;
+  white-space: nowrap;
+
+  &--primary {
+    background: var(--border-active);
+    color: var(--accent-primary-text);
+  }
+
+  &.copied {
+    background: var(--accent-success);
+    color: #0b0d0b;
+  }
+}

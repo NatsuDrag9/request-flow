@@ -235,6 +235,18 @@ export interface SavedScenarioConfig {
   params: Record<string, TrackParameterValue>;
 }
 
+/** Declarative custom scenario JSON structure authored by users. */
+export interface CustomScenarioDefinition {
+  id: string;
+  name: string;
+  summary: string;
+  roundtrip?: boolean;
+  nodes: TrackNode[];
+  edges: TrackEdge[];
+  works: ScenarioEvaluation;
+  breaks: ScenarioEvaluation;
+}
+
 /** Versioned persisted state shape for IndexedDB and JSON import/export. */
 export interface RunnerPersistedState {
   schemaVersion: 1;
@@ -242,8 +254,8 @@ export interface RunnerPersistedState {
   totalRuns: number;
   scenarioRuns: Record<string, number>;
   savedConfigs: Record<string, SavedScenarioConfig>;
-  /** Reserved extensible slot for declarative custom scenarios in Phase 4. */
-  customScenarios?: unknown[];
+  /** Declarative custom scenarios imported/authored by the user. */
+  customScenarios?: CustomScenarioDefinition[];
 }
 
 /** Result returned by JSON validation and import operations. */

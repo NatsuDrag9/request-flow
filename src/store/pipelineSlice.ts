@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { InspectorTab } from "@services/inspector";
 import type {
+  CustomScenarioDefinition,
   RunnerPersistedState,
   RunnerSnapshot,
   SavedScenarioConfig,
@@ -45,6 +46,8 @@ export interface PipelineUiState {
   inspectorTab: InspectorTab;
   pickerOpen: boolean;
   infoOpen: boolean;
+  importExportOpen: boolean;
+  customScenarios: CustomScenarioDefinition[];
   totalRuns: number;
   scenarioRuns: Record<string, number>;
   toastMessage: string | null;
@@ -76,6 +79,8 @@ const initialState: PipelineUiState = {
   inspectorTab: "OVERVIEW",
   pickerOpen: false,
   infoOpen: false,
+  importExportOpen: false,
+  customScenarios: [],
   totalRuns: 0,
   scenarioRuns: {},
   toastMessage: null,
@@ -90,6 +95,7 @@ export const pipelineSlice = createSlice({
       state.totalRuns = action.payload.totalRuns;
       state.scenarioRuns = { ...action.payload.scenarioRuns };
       state.savedConfigs = { ...action.payload.savedConfigs };
+      state.customScenarios = action.payload.customScenarios ?? [];
       const saved = state.savedConfigs[state.scenarioId];
       if (saved) {
         state.mode = saved.mode;
@@ -140,6 +146,9 @@ export const pipelineSlice = createSlice({
     setInfoOpen(state, action: PayloadAction<boolean>) {
       state.infoOpen = action.payload;
     },
+    setImportExportOpen(state, action: PayloadAction<boolean>) {
+      state.importExportOpen = action.payload;
+    },
     recordPipelineComplete(state, action: PayloadAction<{ scenarioId: string }>) {
       const id = action.payload.scenarioId;
       state.totalRuns += 1;
@@ -149,6 +158,7 @@ export const pipelineSlice = createSlice({
       state.totalRuns = action.payload.totalRuns;
       state.scenarioRuns = { ...action.payload.scenarioRuns };
       state.savedConfigs = { ...action.payload.savedConfigs };
+      state.customScenarios = action.payload.customScenarios ?? [];
     },
     setToast(state, action: PayloadAction<string | null>) {
       state.toastMessage = action.payload;
@@ -170,6 +180,7 @@ export const {
   setInspectorTab,
   setPickerOpen,
   setInfoOpen,
+  setImportExportOpen,
   recordPipelineComplete,
   resetAllStorage,
   setToast,

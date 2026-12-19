@@ -27,6 +27,7 @@ export function createPersistenceMiddleware(
         totalRuns: state.totalRuns,
         scenarioRuns: state.scenarioRuns,
         savedConfigs: state.savedConfigs,
+        customScenarios: state.customScenarios,
       });
     }
 

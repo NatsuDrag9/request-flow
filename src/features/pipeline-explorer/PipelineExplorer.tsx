@@ -100,8 +100,14 @@ export function PipelineExplorer() {
 
             <g>
               {scenario.edges.map((edge, idx) => {
-                const wire = ISO_WIRES[idx];
-                if (!wire) return null;
+                const fromNode = scenario.nodes[edge.from];
+                const toNode = scenario.nodes[edge.to];
+                const fallbackWire = ISO_WIRES[idx];
+                const pathD =
+                  fromNode?.coords && toNode?.coords
+                    ? `M ${fromNode.coords.x} ${fromNode.coords.y} L ${toNode.coords.x} ${toNode.coords.y}`
+                    : fallbackWire?.d;
+                if (!pathD) return null;
 
                 const isInTransit =
                   snapshot.isTransiting &&
@@ -133,7 +139,7 @@ export function PipelineExplorer() {
                 return (
                   <path
                     key={`${edge.from}-${edge.to}`}
-                    d={wire.d}
+                    d={pathD}
                     className={wireClass}
                     strokeDasharray="4 4"
                     fill="none"
@@ -147,8 +153,8 @@ export function PipelineExplorer() {
                 const fallbackPos = ISO_NODE_POSITIONS[node.index];
                 const x = node.coords?.x ?? fallbackPos?.x ?? 45 + node.index * 65;
                 const y = node.coords?.y ?? fallbackPos?.y ?? 110;
-                const displayName = fallbackPos?.name ?? node.name;
-                const displayIp = fallbackPos?.ip ?? node.badgeLabel ?? "";
+                const displayName = node.name || fallbackPos?.name || `NODE ${node.index + 1}`;
+                const displayIp = node.badgeLabel ?? fallbackPos?.ip ?? "";
 
                 const { state } = computeNodeVisualState(
                   node.index,

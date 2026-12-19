@@ -14,6 +14,7 @@
  */
 
 import type {
+  CustomScenarioDefinition,
   IScenarioValidator,
   RunnerPersistedState,
   SavedScenarioConfig,
@@ -118,7 +119,7 @@ export class ScenarioJsonValidator implements IScenarioValidator {
       }
     }
 
-    let customScenarios: unknown[] | undefined;
+    let customScenarios: CustomScenarioDefinition[] | undefined;
     if (raw.customScenarios !== undefined) {
       if (!Array.isArray(raw.customScenarios)) {
         errors.push("customScenarios must be an array when provided.");
@@ -128,7 +129,7 @@ export class ScenarioJsonValidator implements IScenarioValidator {
             errors.push(...this.customScenarioValidator!(entry, idx));
           });
         }
-        customScenarios = raw.customScenarios;
+        customScenarios = raw.customScenarios as CustomScenarioDefinition[];
       }
     }
 

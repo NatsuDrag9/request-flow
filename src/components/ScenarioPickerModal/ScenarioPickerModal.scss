@@ -52,6 +52,22 @@
   text-transform: uppercase;
 }
 
+.rf-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.rf-btn-json-io {
+  @include retro-button;
+  @include touch-target;
+  font-size: 1rem;
+  padding: 0 0.8rem;
+  color: var(--border-active);
+  border-color: var(--border-active);
+  white-space: nowrap;
+}
+
 .rf-modal-close-btn {
   @include touch-target;
   font-family: var(--font-mono);

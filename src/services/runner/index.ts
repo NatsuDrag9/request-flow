@@ -8,6 +8,7 @@
  */
 
 export * from "./types";
+export * from "./CustomScenarioFactory";
 export * from "./TypedEventEmitter";
 export * from "./PlaybackController";
 export * from "./EvaluationController";

@@ -4,9 +4,12 @@ import {
   ScenarioJsonValidator,
   ScenarioRunnerOrchestrator,
   StateSerializer,
+  validateCustomScenario,
+  type RunnerPersistedState,
   type RunnerSnapshot,
   type ScenarioMode,
   type TrackParameterValue,
+  type ValidationResult,
 } from "@services/runner";
 import { createDefaultTrackRegistry } from "@tracks/index";
 import type { AppDispatch } from "./index";
@@ -54,7 +57,7 @@ export function getOrchestrator(): ScenarioRunnerOrchestrator {
         transitionDurationMs: 550,
       }),
       persistence: persistenceStore,
-      serializer: new StateSerializer(new ScenarioJsonValidator()),
+      serializer: new StateSerializer(new ScenarioJsonValidator(validateCustomScenario)),
     });
   }
   return orchestratorInstance;
@@ -76,6 +79,9 @@ export function initEngineBridge(dispatch: AppDispatch): void {
   activeDispatch(syncSnapshot(orchestrator.getSnapshot()));
 
   void persistenceStore.load().then((persisted) => {
+    if (persisted.customScenarios && persisted.customScenarios.length > 0) {
+      orchestrator.registerCustomScenarios(persisted.customScenarios);
+    }
     activeDispatch?.(hydrateFromStorage(persisted));
     const currentId = orchestrator.getSnapshot().scenarioId;
     const saved = persisted.savedConfigs[currentId];
@@ -141,4 +147,45 @@ export async function engineResetAllStorage(): Promise<void> {
   const fresh = await persistenceStore.reset();
   activeDispatch?.(resetAllStorage(fresh));
   engineResetScenarioDefaults();
+}
+
+export async function engineExportStateJson(): Promise<string> {
+  return getOrchestrator().exportStateJson();
+}
+
+export async function engineImportStateJson(
+  rawJson: string
+): Promise<ValidationResult<RunnerPersistedState>> {
+  const existing = await persistenceStore.load();
+  const orchestrator = getOrchestrator();
+  const result = await orchestrator.importStateJson(rawJson);
+  if (result.ok) {
+    const isFreshTemplate =
+      result.data.totalRuns === 0 &&
+      Object.keys(result.data.scenarioRuns).length === 0 &&
+      (result.data.customScenarios?.length ?? 0) > 0;
+
+    const merged: RunnerPersistedState = isFreshTemplate
+      ? {
+          ...existing,
+          customScenarios: [
+            ...(existing.customScenarios ?? []).filter(
+              (c) => !result.data.customScenarios?.some((n) => n.id === c.id)
+            ),
+            ...(result.data.customScenarios ?? []),
+          ],
+        }
+      : result.data;
+
+    if (isFreshTemplate) {
+      await persistenceStore.save(merged);
+    }
+
+    activeDispatch?.(hydrateFromStorage(merged));
+    if (result.data.customScenarios && result.data.customScenarios.length > 0) {
+      const firstCustom = result.data.customScenarios[0];
+      orchestrator.selectScenario(firstCustom.id);
+    }
+  }
+  return result;
 }

@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from "@store/hooks";
 import {
   resetActiveScenarioConfig,
   saveActiveScenarioConfig,
+  setImportExportOpen,
   setToast,
 } from "@store/pipelineSlice";
 import "./LabDrawer.scss";
@@ -93,6 +94,13 @@ export function LabDrawer() {
         </button>
         <button type="button" className="rf-btn-reset-config" onClick={handleReset}>
           [ ↺ RESET CONFIG ]
+        </button>
+        <button
+          type="button"
+          className="rf-btn-reset-config"
+          onClick={() => dispatch(setImportExportOpen(true))}
+        >
+          [ ⇄ JSON I/O ]
         </button>
       </div>
     </div>

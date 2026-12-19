@@ -23,10 +23,12 @@
  * ```
  */
 
+import { buildTrackScenarioFromCustom } from "./CustomScenarioFactory";
 import { EvaluationController } from "./EvaluationController";
 import { PlaybackController } from "./PlaybackController";
 import { TypedEventEmitter } from "./TypedEventEmitter";
 import type {
+  CustomScenarioDefinition,
   IPersistenceStore,
   IRunnerEngine,
   ITrackRegistry,
@@ -186,6 +188,13 @@ export class ScenarioRunnerOrchestrator
     this.emit("snapshot", snap);
   }
 
+  /** Registers declarative custom scenarios into the active `ITrackRegistry`. */
+  public registerCustomScenarios(definitions: CustomScenarioDefinition[]): void {
+    for (const def of definitions) {
+      this.registry.register(buildTrackScenarioFromCustom(def));
+    }
+  }
+
   /** Exports persisted runner state as JSON using the injected `StateSerializer`. */
   public async exportStateJson(): Promise<string> {
     if (!this.persistence || !this.serializer) {
@@ -202,6 +211,9 @@ export class ScenarioRunnerOrchestrator
     }
     const result = this.serializer.importFromJson(rawJson);
     if (result.ok) {
+      if (result.data.customScenarios && result.data.customScenarios.length > 0) {
+        this.registerCustomScenarios(result.data.customScenarios);
+      }
       await this.persistence.save(result.data);
     }
     return result;
