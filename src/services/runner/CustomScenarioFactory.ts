@@ -128,6 +128,194 @@ export function buildTrackScenarioFromCustom(def: CustomScenarioDefinition): Tra
   };
 }
 
+/** Minimal, human-friendly scenario format for boilerplate download & import. */
+export interface EasyScenarioBranch {
+  outcome: string;
+  reason: string;
+  haltAt?: number;
+  steps: string[];
+}
+
+export interface EasyScenarioInput {
+  name: string;
+  summary: string;
+  roundtrip?: boolean;
+  nodes: string[];
+  works: EasyScenarioBranch;
+  breaks: EasyScenarioBranch;
+}
+
+/** Clean ~18-line boilerplate users can download, fill in, and import. */
+export const EASY_SCENARIO_BOILERPLATE: EasyScenarioInput = {
+  name: "My Custom Scenario",
+  summary: "Short description of what this scenario demonstrates.",
+  roundtrip: false,
+  nodes: ["Client", "API Gateway", "Database"],
+  works: {
+    outcome: "HTTP 200",
+    reason: "Why the happy path succeeds.",
+    steps: [
+      "Client sends valid request",
+      "Gateway validates and forwards request",
+      "Database commits cleanly",
+    ],
+  },
+  breaks: {
+    outcome: "HTTP 503",
+    reason: "Why the failure path breaks.",
+    haltAt: 2,
+    steps: [
+      "Client sends request under load",
+      "Gateway forwards without rate limiting",
+      "Database pool exhausted",
+    ],
+  },
+};
+
+function inferIconKey(nodeName: string, index: number): string {
+  const lower = nodeName.toLowerCase();
+  if (lower.includes("client") || lower.includes("browser") || lower.includes("user")) {
+    return "client";
+  }
+  if (lower.includes("dns") || lower.includes("tls") || lower.includes("cdn")) {
+    return "dns_tls";
+  }
+  if (lower.includes("lb") || lower.includes("balancer")) {
+    return "lb";
+  }
+  if (lower.includes("gateway") || lower.includes("cache") || lower.includes("proxy")) {
+    return "gateway";
+  }
+  if (lower.includes("db") || lower.includes("database") || lower.includes("postgres") || lower.includes("sql")) {
+    return "database";
+  }
+  if (lower.includes("backend") || lower.includes("api") || lower.includes("worker") || lower.includes("service")) {
+    return "backend";
+  }
+  const fallbackKeys = ["client", "dns_tls", "lb", "gateway", "backend", "database"];
+  return fallbackKeys[index % fallbackKeys.length] ?? "backend";
+}
+
+function slugifyScenarioId(name: string): string {
+  const slug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  return `custom_${slug || "scenario"}`;
+}
+
+/** Returns true when a parsed JSON object matches the Easy Scenario shape (no schemaVersion). */
+export function isEasyScenarioInput(raw: unknown): raw is Record<string, unknown> {
+  return (
+    isPlainObject(raw) &&
+    !("schemaVersion" in raw) &&
+    ("nodes" in raw || "works" in raw || "breaks" in raw)
+  );
+}
+
+/** Validates an Easy Scenario boilerplate object before normalization. */
+export function validateEasyScenario(raw: unknown): string[] {
+  const errors: string[] = [];
+  if (!isPlainObject(raw)) {
+    return ["Easy scenario JSON must be an object."];
+  }
+  if (typeof raw.name !== "string" || raw.name.trim() === "") {
+    errors.push("name must be a non-empty string.");
+  }
+  if (typeof raw.summary !== "string") {
+    errors.push("summary must be a string.");
+  }
+  if (!Array.isArray(raw.nodes) || raw.nodes.length === 0 || !raw.nodes.every((n) => typeof n === "string" && n.trim() !== "")) {
+    errors.push("nodes must be a non-empty array of node name strings.");
+  }
+
+  const nodeCount = Array.isArray(raw.nodes) ? raw.nodes.length : 0;
+  for (const branchKey of ["works", "breaks"] as const) {
+    const branch = raw[branchKey];
+    if (!isPlainObject(branch)) {
+      errors.push(`${branchKey} must be an object.`);
+      continue;
+    }
+    if (typeof branch.outcome !== "string" || branch.outcome.trim() === "") {
+      errors.push(`${branchKey}.outcome must be a non-empty string.`);
+    }
+    if (typeof branch.reason !== "string" || branch.reason.trim() === "") {
+      errors.push(`${branchKey}.reason must be a non-empty string.`);
+    }
+    if (!Array.isArray(branch.steps) || branch.steps.length === 0 || !branch.steps.every((s) => typeof s === "string")) {
+      errors.push(`${branchKey}.steps must be a non-empty array of step strings.`);
+    }
+    if (
+      branch.haltAt !== undefined &&
+      (typeof branch.haltAt !== "number" || !Number.isInteger(branch.haltAt) || branch.haltAt < 0 || branch.haltAt >= nodeCount)
+    ) {
+      errors.push(`${branchKey}.haltAt must be an integer between 0 and ${Math.max(0, nodeCount - 1)}.`);
+    }
+  }
+
+  return errors;
+}
+
+/** Converts a validated `EasyScenarioInput` into a full `CustomScenarioDefinition`. */
+export function normalizeEasyScenario(input: EasyScenarioInput): CustomScenarioDefinition {
+  const count = input.nodes.length;
+  const nodes = input.nodes.map((nodeName, idx) => {
+    const x = count === 1 ? 200 : Math.round(45 + (idx * 320) / (count - 1));
+    const y = idx % 2 === 0 ? 145 : 85;
+    return {
+      id: `node_${idx}`,
+      index: idx,
+      name: nodeName.toUpperCase(),
+      subtext: nodeName,
+      iconKey: inferIconKey(nodeName, idx),
+      coords: { x, y },
+    };
+  });
+
+  const edges = nodes.slice(0, -1).map((_, idx) => ({ from: idx, to: idx + 1 }));
+
+  const buildBranch = (
+    branch: EasyScenarioBranch,
+    mode: "works" | "breaks"
+  ): ScenarioEvaluation => {
+    const haltNode = branch.haltAt ?? Math.min(count - 1, branch.steps.length - 1);
+    const steps: ScenarioEvaluation["steps"] = {};
+    nodes.forEach((node, idx) => {
+      const stepText = branch.steps[idx];
+      const isUnreached = idx > haltNode || !stepText;
+      const isErrorHalt = mode === "breaks" && idx === haltNode;
+      steps[idx] = {
+        nodeIndex: idx,
+        title: node.subtext,
+        summary: stepText ?? "UNREACHED: Execution halted before this stage.",
+        status: isErrorHalt ? "ERROR" : isUnreached ? "WARN" : "OK",
+        payload: stepText ? { stage: node.subtext, mode, detail: stepText } : {},
+      };
+    });
+
+    return {
+      mode,
+      haltNode,
+      resultStatus: mode === "works" ? "HALTED_SUCCESS" : "HALTED_ERROR",
+      outcomeBadge: branch.outcome,
+      rootCauseTitle: `${input.name} (${mode.toUpperCase()})`,
+      rootCauseSummary: branch.reason,
+      steps,
+    };
+  };
+
+  return {
+    id: slugifyScenarioId(input.name),
+    name: input.name,
+    summary: input.summary,
+    roundtrip: input.roundtrip ?? false,
+    nodes,
+    edges,
+    works: buildBranch(input.works, "works"),
+    breaks: buildBranch(input.breaks, "breaks"),
+  };
+}
+
 /** Ready-to-edit 3-node sample custom scenario for quick experimentation. */
 export const SAMPLE_CUSTOM_SCENARIO: CustomScenarioDefinition = {
   id: "custom_cache_stampede",

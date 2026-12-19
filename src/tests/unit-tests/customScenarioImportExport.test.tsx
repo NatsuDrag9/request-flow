@@ -6,13 +6,16 @@ import { Provider } from "react-redux";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
 import {
+  EASY_SCENARIO_BOILERPLATE,
   IndexedDbPersistenceStore,
   SAMPLE_CUSTOM_SCENARIO,
   ScenarioJsonValidator,
   ScenarioRunnerOrchestrator,
   StateSerializer,
   createDefaultRunnerState,
+  normalizeEasyScenario,
   validateCustomScenario,
+  validateEasyScenario,
 } from "@services/runner";
 import type { StorageBackend } from "@services/storage";
 import pipelineReducer from "@store/pipelineSlice";
@@ -31,13 +34,22 @@ class MemoryBackend implements StorageBackend {
   }
 }
 
-describe("Custom Scenario Validation & Orchestrator Import/Export", () => {
+describe("Custom Scenario Validation, Easy Format & Import/Export", () => {
   afterEach(() => {
     cleanup();
   });
 
-  it("validates SAMPLE_CUSTOM_SCENARIO cleanly and rejects malformed custom scenarios", () => {
+  it("validates SAMPLE_CUSTOM_SCENARIO and EASY_SCENARIO_BOILERPLATE cleanly", () => {
     expect(validateCustomScenario(SAMPLE_CUSTOM_SCENARIO, 0)).toEqual([]);
+    expect(validateEasyScenario(EASY_SCENARIO_BOILERPLATE)).toEqual([]);
+
+    const normalized = normalizeEasyScenario(EASY_SCENARIO_BOILERPLATE);
+    expect(normalized.id).toBe("custom_my_custom_scenario");
+    expect(normalized.nodes).toHaveLength(3);
+    expect(normalized.edges).toHaveLength(2);
+    expect(normalized.works.resultStatus).toBe("HALTED_SUCCESS");
+    expect(normalized.breaks.resultStatus).toBe("HALTED_ERROR");
+
     const errs = validateCustomScenario({ id: "", nodes: [] }, 0);
     expect(errs.length).toBeGreaterThanOrEqual(4);
   });
@@ -74,7 +86,7 @@ describe("Custom Scenario Validation & Orchestrator Import/Export", () => {
     expect(orchestrator.getSnapshot().evaluation.resultStatus).toBe("HALTED_ERROR");
   });
 
-  it("supports loading sample custom scenario and importing via ImportExportModal UI", async () => {
+  it("imports Easy Scenario boilerplate JSON directly via ImportExportModal UI", async () => {
     const store = configureStore({
       reducer: { pipeline: pipelineReducer },
     });
@@ -93,15 +105,26 @@ describe("Custom Scenario Validation & Orchestrator Import/Export", () => {
 
     // Switch to IMPORT / CUSTOM tab
     fireEvent.click(screen.getByRole("tab", { name: /IMPORT \/ CUSTOM/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\[ 📄 BOILERPLATE \.JSON \]/i }));
+    expect(screen.getByRole("button", { name: /DOWNLOAD BOILERPLATE \.JSON/i })).toBeInTheDocument();
 
-    // Load sample custom scenario and import
-    fireEvent.click(screen.getByRole("button", { name: /LOAD SAMPLE CUSTOM SCENARIO/i }));
+    // Edit JSON and import
+    const textarea = screen.getByLabelText("Import JSON payload");
+    fireEvent.change(textarea, {
+      target: {
+        value: JSON.stringify({
+          ...EASY_SCENARIO_BOILERPLATE,
+          name: "My Auth Flow",
+        }),
+      },
+    });
+
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /VALIDATE & IMPORT/i }));
     });
 
     // Modal closes and custom scenario becomes active
     expect(screen.queryByRole("dialog", { name: /JSON IMPORT \/ EXPORT/i })).not.toBeInTheDocument();
-    expect(screen.getByText(SAMPLE_CUSTOM_SCENARIO.name)).toBeInTheDocument();
+    expect(screen.getByText("My Auth Flow")).toBeInTheDocument();
   });
 });

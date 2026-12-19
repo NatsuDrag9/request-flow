@@ -4,7 +4,11 @@ import {
   ScenarioJsonValidator,
   ScenarioRunnerOrchestrator,
   StateSerializer,
+  isEasyScenarioInput,
+  normalizeEasyScenario,
   validateCustomScenario,
+  validateEasyScenario,
+  type EasyScenarioInput,
   type RunnerPersistedState,
   type RunnerSnapshot,
   type ScenarioMode,
@@ -158,6 +162,36 @@ export async function engineImportStateJson(
 ): Promise<ValidationResult<RunnerPersistedState>> {
   const existing = await persistenceStore.load();
   const orchestrator = getOrchestrator();
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Invalid JSON syntax.";
+    return { ok: false, errors: [`Failed to parse JSON: ${message}`] };
+  }
+
+  // Auto-detect Easy Scenario boilerplate format
+  if (isEasyScenarioInput(parsed)) {
+    const easyErrors = validateEasyScenario(parsed);
+    if (easyErrors.length > 0) {
+      return { ok: false, errors: easyErrors };
+    }
+    const customDef = normalizeEasyScenario(parsed as unknown as EasyScenarioInput);
+    const merged: RunnerPersistedState = {
+      ...existing,
+      customScenarios: [
+        ...(existing.customScenarios ?? []).filter((c) => c.id !== customDef.id),
+        customDef,
+      ],
+    };
+    orchestrator.registerCustomScenarios([customDef]);
+    await persistenceStore.save(merged);
+    activeDispatch?.(hydrateFromStorage(merged));
+    orchestrator.selectScenario(customDef.id);
+    return { ok: true, data: merged };
+  }
+
   const result = await orchestrator.importStateJson(rawJson);
   if (result.ok) {
     const isFreshTemplate =

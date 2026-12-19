@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import { SAMPLE_CUSTOM_SCENARIO, createDefaultRunnerState } from "@services/runner";
+import { EASY_SCENARIO_BOILERPLATE } from "@services/runner";
 import { engineExportStateJson, engineImportStateJson } from "@store/engineBridge";
 import { useAppDispatch, useAppSelector } from "@store/hooks";
 import { setImportExportOpen, setToast } from "@store/pipelineSlice";
@@ -32,6 +32,7 @@ export function ImportExportModal() {
   const [activeTab, setActiveTab] = useState<"export" | "import">("export");
   const [exportJson, setExportJson] = useState("");
   const [importJson, setImportJson] = useState("");
+  const [isBoilerplateLoaded, setIsBoilerplateLoaded] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
 
@@ -39,6 +40,7 @@ export function ImportExportModal() {
     if (!openModal) return;
     setErrors([]);
     setCopied(false);
+    setIsBoilerplateLoaded(false);
     void engineExportStateJson().then((json) => setExportJson(json));
 
     const onKey = (e: KeyboardEvent) => {
@@ -71,13 +73,24 @@ export function ImportExportModal() {
     dispatch(setToast("Exported requestflow-runner-state.json"));
   };
 
-  const handleLoadSample = () => {
-    const sampleBundle = {
-      ...createDefaultRunnerState(),
-      customScenarios: [SAMPLE_CUSTOM_SCENARIO],
-    };
-    setImportJson(JSON.stringify(sampleBundle, null, 2));
+  const handleShowBoilerplate = () => {
+    setImportJson(JSON.stringify(EASY_SCENARIO_BOILERPLATE, null, 2));
+    setIsBoilerplateLoaded(true);
     setErrors([]);
+  };
+
+  const handleDownloadBoilerplate = () => {
+    const boilerplateJson = importJson || JSON.stringify(EASY_SCENARIO_BOILERPLATE, null, 2);
+    const blob = new Blob([boilerplateJson], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "custom-scenario-boilerplate.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    dispatch(setToast("Downloaded custom-scenario-boilerplate.json"));
   };
 
   const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
@@ -87,6 +100,7 @@ export function ImportExportModal() {
     reader.onload = () => {
       if (typeof reader.result === "string") {
         setImportJson(reader.result);
+        setIsBoilerplateLoaded(false);
         setErrors([]);
       }
     };
@@ -179,8 +193,8 @@ export function ImportExportModal() {
           ) : (
             <div className="rf-io-pane">
               <div className="rf-io-toolbar">
-                <button type="button" className="rf-io-btn" onClick={handleLoadSample}>
-                  [ ✨ LOAD SAMPLE CUSTOM SCENARIO ]
+                <button type="button" className="rf-io-btn" onClick={handleShowBoilerplate}>
+                  [ 📄 BOILERPLATE .JSON ]
                 </button>
                 <label className="rf-io-file-label">
                   [ 📂 UPLOAD .JSON ]
@@ -196,8 +210,11 @@ export function ImportExportModal() {
               <textarea
                 className="rf-io-textarea"
                 value={importJson}
-                onChange={(e) => setImportJson(e.target.value)}
-                placeholder='Paste exported JSON or click "LOAD SAMPLE CUSTOM SCENARIO" to author your own...'
+                onChange={(e) => {
+                  setImportJson(e.target.value);
+                  setIsBoilerplateLoaded(false);
+                }}
+                placeholder='Click "BOILERPLATE .JSON" to preview/download, or paste/upload your JSON here...'
                 aria-label="Import JSON payload"
                 rows={10}
               />
@@ -213,13 +230,23 @@ export function ImportExportModal() {
                 </div>
               )}
 
-              <button
-                type="button"
-                className="rf-io-btn rf-io-btn--primary"
-                onClick={handleImport}
-              >
-                [ 📥 VALIDATE & IMPORT ]
-              </button>
+              {isBoilerplateLoaded ? (
+                <button
+                  type="button"
+                  className="rf-io-btn rf-io-btn--primary"
+                  onClick={handleDownloadBoilerplate}
+                >
+                  [ ⬇ DOWNLOAD BOILERPLATE .JSON ]
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="rf-io-btn rf-io-btn--primary"
+                  onClick={handleImport}
+                >
+                  [ 📥 VALIDATE &amp; IMPORT ]
+                </button>
+              )}
             </div>
           )}
         </div>
